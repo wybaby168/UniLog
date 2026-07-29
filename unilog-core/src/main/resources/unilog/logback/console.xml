@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Configures UniLog Logback output for console mode. -->
+<configuration scan="false">
+
+    <property name="SERVICE_NAME" value="${ULOG_SERVICE_NAME:-unknown-service}"/>
+    <property name="DATASET_PREFIX" value="${ULOG_EVENT_DATASET_PREFIX:-unknown-service}"/>
+    <property name="SERVICE_VERSION" value="${ULOG_SERVICE_VERSION:-unknown}"/>
+    <property name="SERVICE_ENV" value="${ULOG_SERVICE_ENVIRONMENT:-unknown}"/>
+    <property name="SERVICE_NODE" value="${ULOG_SERVICE_NODE_NAME:-unknown-node}"/>
+    <property name="LOG_BASE" value="${ULOG_LOG_BASE:-./logs/unknown-service/unknown-node}"/>
+    <property name="RETENTION_DAYS" value="${ULOG_RETENTION_DAYS:-186}"/>
+    <property name="APP_MAX_FILE_SIZE" value="${ULOG_APP_MAX_FILE_SIZE:-100MB}"/>
+    <property name="ACCESS_MAX_FILE_SIZE" value="${ULOG_ACCESS_MAX_FILE_SIZE:-200MB}"/>
+    <property name="AUDIT_MAX_FILE_SIZE" value="${ULOG_AUDIT_MAX_FILE_SIZE:-100MB}"/>
+    <property name="APP_TOTAL_SIZE_CAP" value="${ULOG_APP_TOTAL_SIZE_CAP:-20GB}"/>
+    <property name="ACCESS_TOTAL_SIZE_CAP" value="${ULOG_ACCESS_TOTAL_SIZE_CAP:-40GB}"/>
+    <property name="AUDIT_TOTAL_SIZE_CAP" value="${ULOG_AUDIT_TOTAL_SIZE_CAP:-20GB}"/>
+
+    <appender name="APP_CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
+        <target>System.out</target>
+        <encoder class="dev.flyfish.unilog.logback.UniLogEcsEncoder">
+            <serviceName>${SERVICE_NAME}</serviceName>
+            <serviceVersion>${SERVICE_VERSION}</serviceVersion>
+            <serviceEnvironment>${SERVICE_ENV}</serviceEnvironment>
+            <serviceNodeName>${SERVICE_NODE}</serviceNodeName>
+            <eventDataset>${DATASET_PREFIX}.application</eventDataset>
+            <includeOrigin>false</includeOrigin>
+            <stackTraceAsArray>false</stackTraceAsArray>
+            <additionalField>
+                <key>unilog.schema_version</key>
+                <value>1.0</value>
+            </additionalField>
+        </encoder>
+    </appender>
+    <appender name="ACCESS_CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
+        <target>System.out</target>
+        <encoder class="dev.flyfish.unilog.logback.UniLogEcsEncoder">
+            <serviceName>${SERVICE_NAME}</serviceName>
+            <serviceVersion>${SERVICE_VERSION}</serviceVersion>
+            <serviceEnvironment>${SERVICE_ENV}</serviceEnvironment>
+            <serviceNodeName>${SERVICE_NODE}</serviceNodeName>
+            <eventDataset>${DATASET_PREFIX}.access</eventDataset>
+            <includeOrigin>false</includeOrigin>
+            <stackTraceAsArray>false</stackTraceAsArray>
+            <additionalField>
+                <key>unilog.schema_version</key>
+                <value>1.0</value>
+            </additionalField>
+        </encoder>
+    </appender>
+    <appender name="AUDIT_CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
+        <target>System.out</target>
+        <encoder class="dev.flyfish.unilog.logback.UniLogEcsEncoder">
+            <serviceName>${SERVICE_NAME}</serviceName>
+            <serviceVersion>${SERVICE_VERSION}</serviceVersion>
+            <serviceEnvironment>${SERVICE_ENV}</serviceEnvironment>
+            <serviceNodeName>${SERVICE_NODE}</serviceNodeName>
+            <eventDataset>${DATASET_PREFIX}.audit</eventDataset>
+            <includeOrigin>false</includeOrigin>
+            <stackTraceAsArray>false</stackTraceAsArray>
+            <additionalField>
+                <key>unilog.schema_version</key>
+                <value>1.0</value>
+            </additionalField>
+        </encoder>
+    </appender>
+    <appender name="ASYNC_APP_CONSOLE" class="ch.qos.logback.classic.AsyncAppender">
+        <queueSize>${ULOG_APP_QUEUE_SIZE:-8192}</queueSize>
+        <discardingThreshold>0</discardingThreshold>
+        <neverBlock>false</neverBlock>
+        <includeCallerData>false</includeCallerData>
+        <maxFlushTime>5000</maxFlushTime>
+        <appender-ref ref="APP_CONSOLE"/>
+    </appender>
+    <appender name="ASYNC_ACCESS_CONSOLE" class="ch.qos.logback.classic.AsyncAppender">
+        <queueSize>${ULOG_ACCESS_QUEUE_SIZE:-16384}</queueSize>
+        <discardingThreshold>0</discardingThreshold>
+        <neverBlock>false</neverBlock>
+        <includeCallerData>false</includeCallerData>
+        <maxFlushTime>5000</maxFlushTime>
+        <appender-ref ref="ACCESS_CONSOLE"/>
+    </appender>
+
+    <logger name="UNILOG_ACCESS" level="INFO" additivity="false">
+        <appender-ref ref="ASYNC_ACCESS_CONSOLE"/>
+    </logger>
+    <logger name="UNILOG_AUDIT" level="INFO" additivity="false">
+        <appender-ref ref="AUDIT_CONSOLE"/>
+    </logger>
+    <root level="${ULOG_ROOT_LEVEL:-INFO}">
+        <appender-ref ref="ASYNC_APP_CONSOLE"/>
+    </root>
+</configuration>

@@ -9,10 +9,10 @@
 
 | 运行环境 | 选择的 Starter |
 |---|---|
-| Java 8 + Spring Boot 2.7 + Logback | `unified-logging-spring-boot2-starter-logback` |
-| Java 8 + Spring Boot 2.7 + Log4j2 | `unified-logging-spring-boot2-starter-log4j2` |
-| Java 17+ + Spring Boot 3/4 + Logback | `unified-logging-spring-boot3-starter-logback` |
-| Java 17+ + Spring Boot 3/4 + Log4j2 | `unified-logging-spring-boot3-starter-log4j2` |
+| Java 8 + Spring Boot 2.7 + Logback | `unilog-spring-boot2-starter-logback` |
+| Java 8 + Spring Boot 2.7 + Log4j2 | `unilog-spring-boot2-starter-log4j2` |
+| Java 17+ + Spring Boot 3/4 + Logback | `unilog-spring-boot3-starter-logback` |
+| Java 17+ + Spring Boot 3/4 + Log4j2 | `unilog-spring-boot3-starter-log4j2` |
 
 不要同时引入 Logback 和 Log4j2。UniLog 启动时会检测日志后端，发现双后端或没有后端时
 直接失败，避免应用带着不确定的日志配置进入生产。
@@ -22,8 +22,8 @@
 
 ### 1.2 发布 UniLog 到 Maven 私服
 
-仓库中的 `com.company.platform` 是示例坐标。首次公司级发布前，平台团队应先确认正式
-`groupId`、版本策略和 Maven 私服地址，再统一替换；业务团队不应各自修改坐标。
+UniLog 2.x 的正式 Maven 坐标统一为 `dev.flyfish`。平台团队应统一管理版本策略和
+Maven 私服地址；业务团队不应自行修改坐标或混用不同版本的 BOM 与 Starter。
 
 平台团队可先在本机验证并安装：
 
@@ -38,7 +38,7 @@
 ./mvnw -B -ntp -Prelease deploy
 ```
 
-以下示例统一使用版本 `1.0.0`。
+以下示例统一使用候选版本 `2.0.0-SNAPSHOT`；正式发布时替换为已发布的 2.x 版本。
 
 ## 2. Maven 接入
 
@@ -50,9 +50,9 @@
 <dependencyManagement>
   <dependencies>
     <dependency>
-      <groupId>com.company.platform</groupId>
-      <artifactId>unified-logging-bom</artifactId>
-      <version>1.0.0</version>
+      <groupId>dev.flyfish</groupId>
+      <artifactId>unilog-bom</artifactId>
+      <version>2.0.0-SNAPSHOT</version>
       <type>pom</type>
       <scope>import</scope>
     </dependency>
@@ -68,8 +68,8 @@ Spring Boot 2.7：
 
 ```xml
 <dependency>
-  <groupId>com.company.platform</groupId>
-  <artifactId>unified-logging-spring-boot2-starter-logback</artifactId>
+  <groupId>dev.flyfish</groupId>
+  <artifactId>unilog-spring-boot2-starter-logback</artifactId>
 </dependency>
 ```
 
@@ -77,8 +77,8 @@ Spring Boot 3 或 4：
 
 ```xml
 <dependency>
-  <groupId>com.company.platform</groupId>
-  <artifactId>unified-logging-spring-boot3-starter-logback</artifactId>
+  <groupId>dev.flyfish</groupId>
+  <artifactId>unilog-spring-boot3-starter-logback</artifactId>
 </dependency>
 ```
 
@@ -102,13 +102,13 @@ Logback 是 Spring Boot Web Starter 的默认后端，通常不需要额外排�
 </dependency>
 
 <dependency>
-  <groupId>com.company.platform</groupId>
-  <artifactId>unified-logging-spring-boot3-starter-log4j2</artifactId>
+  <groupId>dev.flyfish</groupId>
+  <artifactId>unilog-spring-boot3-starter-log4j2</artifactId>
 </dependency>
 ```
 
 Java 8 / Spring Boot 2.7 项目把最后一个 artifactId 改为
-`unified-logging-spring-boot2-starter-log4j2`。
+`unilog-spring-boot2-starter-log4j2`。
 
 引入多个 Spring Boot Starter 时，应逐个检查依赖树，不能只在 `starter-web` 上排除后就
 假设默认 Logback 已完全移除：
@@ -124,8 +124,8 @@ Spring Boot 3/4 + Logback：
 
 ```groovy
 dependencies {
-    implementation platform("com.company.platform:unified-logging-bom:1.0.0")
-    implementation "com.company.platform:unified-logging-spring-boot3-starter-logback"
+    implementation platform("dev.flyfish:unilog-bom:2.0.0-SNAPSHOT")
+    implementation "dev.flyfish:unilog-spring-boot3-starter-logback"
 }
 ```
 
@@ -137,8 +137,8 @@ configurations.configureEach {
 }
 
 dependencies {
-    implementation platform("com.company.platform:unified-logging-bom:1.0.0")
-    implementation "com.company.platform:unified-logging-spring-boot3-starter-log4j2"
+    implementation platform("dev.flyfish:unilog-bom:2.0.0-SNAPSHOT")
+    implementation "dev.flyfish:unilog-spring-boot3-starter-log4j2"
 }
 ```
 
@@ -154,8 +154,8 @@ spring:
   application:
     name: order-service
 
-company:
-  logging:
+flyfish:
+  unilog:
     mode: console
     backend: auto
     environment: prod
@@ -177,6 +177,26 @@ company:
 `auto` 在 `local`、`dev`、`development`、`test` profile 下选择文本输出，其他 profile
 选择 JSON stdout。生产显式设置 `console` 或 `file` 可以避免 profile 命名差异导致歧义。
 
+| 配置 | 默认值 | 说明 |
+|---|---:|---|
+| `flyfish.unilog.mode` | `AUTO` | `LOCAL/CONSOLE/FILE/BOTH/AUTO` |
+| `flyfish.unilog.backend` | `AUTO` | 检测并强制单后端 |
+| `flyfish.unilog.environment` | 首个 profile | `service.environment` |
+| `flyfish.unilog.service-version` | `unknown` | 发布版本 |
+| `flyfish.unilog.node-name` | 主机名 | 实例标识及默认目录组成部分 |
+| `flyfish.unilog.root-level` | `INFO` | 根级别 |
+| `flyfish.unilog.retention-days` | `186` | 本地历史窗口；容量上限可能更早删除 |
+| `flyfish.unilog.force-config` | `false` | 是否覆盖业务显式 `logging.config` |
+| `flyfish.unilog.file.base-dir` | `./logs/<service>/<node>` | 文件模式根目录 |
+| `flyfish.unilog.async.application-queue-size` | `8192` | 应用队列 |
+| `flyfish.unilog.async.access-queue-size` | `16384` | 访问队列 |
+| `flyfish.unilog.access.enabled` | `true` | 自动 HTTP 访问日志 |
+| `flyfish.unilog.access.request-id-header` | `X-Request-ID` | 请求关联头 |
+| `flyfish.unilog.access.trust-forwarded-headers` | `false` | 仅可信反向代理后开启 |
+| `flyfish.unilog.access.include-user-agent` | `false` | User-Agent 可能含隐私，默认关闭 |
+| `flyfish.unilog.security.max-value-length` | `8192` | 单字段上限 |
+| `flyfish.unilog.security.max-field-count` | `64` | 单事件扩展字段上限 |
+
 ### 4.2 容器生产模板
 
 ```yaml
@@ -184,8 +204,8 @@ spring:
   application:
     name: order-service
 
-company:
-  logging:
+flyfish:
+  unilog:
     mode: console
     environment: ${DEPLOY_ENV:prod}
     service-version: ${APP_VERSION:unknown}
@@ -202,8 +222,8 @@ company:
 ### 4.3 虚机或物理机模板
 
 ```yaml
-company:
-  logging:
+flyfish:
+  unilog:
     mode: file
     environment: prod
     file:
@@ -233,10 +253,10 @@ company:
 UniLog 提供后端无关的 `StructuredLogger`。业务类通过工厂按类创建 Logger：
 
 ```java
-import com.company.platform.logging.LogFields;
-import com.company.platform.logging.LogOutcome;
-import com.company.platform.logging.StructuredLogger;
-import com.company.platform.logging.StructuredLoggerFactory;
+import dev.flyfish.unilog.api.LogFields;
+import dev.flyfish.unilog.api.LogOutcome;
+import dev.flyfish.unilog.api.StructuredLogger;
+import dev.flyfish.unilog.api.StructuredLoggerFactory;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -308,9 +328,9 @@ try {
 敏感数据访问、资金操作等需要回答“谁在何时对什么做了什么、结果如何”的事件。
 
 ```java
-import com.company.platform.logging.AuditEvent;
-import com.company.platform.logging.AuditLogger;
-import com.company.platform.logging.LogOutcome;
+import dev.flyfish.unilog.api.AuditEvent;
+import dev.flyfish.unilog.api.AuditLogger;
+import dev.flyfish.unilog.api.LogOutcome;
 
 auditLogger.log(
     AuditEvent.builder("permission.granted")
@@ -342,8 +362,8 @@ Spring MVC 应用引入 Starter 后会自动注册访问日志 Filter，默认�
 默认排除健康检查、Prometheus 和 favicon：
 
 ```yaml
-company:
-  logging:
+flyfish:
+  unilog:
     access:
       enabled: true
       request-id-header: X-Request-ID
@@ -358,8 +378,8 @@ company:
 只有当应用部署在可信反向代理之后，且代理会清除客户端伪造的转发头时，才可以启用：
 
 ```yaml
-company:
-  logging:
+flyfish:
+  unilog:
     access:
       trust-forwarded-headers: true
 ```
@@ -410,8 +430,8 @@ UniLog 不禁止第三方库继续通过 SLF4J 输出日志。迁移期可以保
 或由平台强制启用：
 
 ```yaml
-company:
-  logging:
+flyfish:
+  unilog:
     force-config: true
 ```
 
@@ -440,14 +460,14 @@ bash scripts/check-dependency-tree.sh
 
 ```bash
 ./mvnw spring-boot:run \
-  -Dspring-boot.run.arguments=--company.logging.mode=local
+  -Dspring-boot.run.arguments=--flyfish.unilog.mode=local
 ```
 
 再使用生产格式启动，调用一个成功接口和一个失败接口：
 
 ```bash
 ./mvnw spring-boot:run \
-  -Dspring-boot.run.arguments=--company.logging.mode=console
+  -Dspring-boot.run.arguments=--flyfish.unilog.mode=console
 ```
 
 确认每条 JSON 独占一行，至少包含服务、事件、级别与关联字段，且异常堆栈仍位于单个 JSON

@@ -1,0 +1,10 @@
+/*
+ * Copyright 2026 Flyfish Open Source Studio
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+/** Java 8 and Spring Boot 2.7 Log4j2 reference application. */
+package dev.flyfish.unilog.examples.java8log4j2;

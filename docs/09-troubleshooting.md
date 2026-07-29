@@ -8,7 +8,7 @@
 
 检查：
 
-1. `company.logging.mode` 是否为 `console/file/both`；
+1. `flyfish.unilog.mode` 是否为 `console/file/both`；
 2. 是否存在业务自定义 `logging.config`；
 3. 是否错误设置 `force-config=false`；
 4. ECS encoder/layout 是否在 classpath；

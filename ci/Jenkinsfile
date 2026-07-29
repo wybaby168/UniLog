@@ -1,10 +1,11 @@
+// Runs the company CI quality gates for both UniLog compatibility lines.
 pipeline {
   agent none
   options { timestamps(); disableConcurrentBuilds() }
   stages {
     stage('Policy') {
       agent { label 'python3' }
-      steps { sh 'python3 tools/validate-package.py . && python3 tools/validate-ndjson.py --schema schema/unified-logging-event.schema.json schema/samples' }
+      steps { sh 'bash scripts/verify-distribution.sh' }
     }
     stage('Compatibility builds') {
       parallel {

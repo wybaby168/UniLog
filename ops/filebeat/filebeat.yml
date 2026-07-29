@@ -2,9 +2,9 @@
 # Read only current files; the application owns archive rotation/compression.
 filebeat.inputs:
   - type: filestream
-    id: unified-application
+    id: unilog-application
     enabled: true
-    paths: ["/var/log/company/*/*/current/application.json"]
+    paths: ["/var/log/unilog/*/*/current/application.json"]
     parsers:
       - ndjson:
           target: ""
@@ -13,13 +13,13 @@ filebeat.inputs:
     fields_under_root: true
     fields:
       data_stream.type: logs
-      data_stream.dataset: springboot.application
+      data_stream.dataset: unilog.application
       data_stream.namespace: prod
 
   - type: filestream
-    id: unified-access
+    id: unilog-access
     enabled: true
-    paths: ["/var/log/company/*/*/current/access.json"]
+    paths: ["/var/log/unilog/*/*/current/access.json"]
     parsers:
       - ndjson:
           target: ""
@@ -28,13 +28,13 @@ filebeat.inputs:
     fields_under_root: true
     fields:
       data_stream.type: logs
-      data_stream.dataset: springboot.access
+      data_stream.dataset: unilog.access
       data_stream.namespace: prod
 
   - type: filestream
-    id: unified-audit
+    id: unilog-audit
     enabled: true
-    paths: ["/var/log/company/*/*/current/audit.json"]
+    paths: ["/var/log/unilog/*/*/current/audit.json"]
     parsers:
       - ndjson:
           target: ""
@@ -43,7 +43,7 @@ filebeat.inputs:
     fields_under_root: true
     fields:
       data_stream.type: logs
-      data_stream.dataset: springboot.audit
+      data_stream.dataset: unilog.audit
       data_stream.namespace: prod
 
 processors:

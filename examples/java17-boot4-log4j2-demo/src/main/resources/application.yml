@@ -1,3 +1,4 @@
+# Configures the executable UniLog compatibility example and its safe local defaults.
 spring:
   application:
     name: java17-boot4-log4j2-demo
@@ -22,4 +23,4 @@ company:
 logging:
   level:
     root: INFO
-    com.company.examples.boot4log4j2: DEBUG
+    dev.flyfish.unilog.examples.boot4log4j2: DEBUG

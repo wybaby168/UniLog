@@ -1,3 +1,4 @@
+# Excludes local build products, IDE metadata, logs, caches, and generated distribution manifests.
 /target/
 **/target/
 .idea/

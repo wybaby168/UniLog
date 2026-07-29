@@ -14,8 +14,8 @@
 | 数据集 | logger | 用途 | 默认可靠性 |
 |---|---|---|---|
 | `<service>.application` | 普通 logger | 启停、业务状态、依赖失败、异常 | 有界异步，不丢弃 |
-| `<service>.access` | `UNIFIED_ACCESS` | 每个 HTTP 请求一个完成事件 | 有界异步，不丢弃 |
-| `<service>.audit` | `UNIFIED_AUDIT` | 谁在何时对什么执行了什么 | 同步、立即刷新 |
+| `<service>.access` | `UNILOG_ACCESS` | 每个 HTTP 请求一个完成事件 | 有界异步，不丢弃 |
+| `<service>.audit` | `UNILOG_AUDIT` | 谁在何时对什么执行了什么 | 同步、立即刷新 |
 
 三类日志不得通过复制同一个事件混写。访问日志不附带完整异常堆栈；异常堆栈在统一异常边界记录一次，并用 `request.id`/`trace.id` 关联。
 
@@ -32,7 +32,7 @@
 - `service.environment`
 - `service.node.name`
 - `event.dataset`
-- `application.logging.schema_version`
+- `unilog.schema_version`
 
 业务事件还应有 `event.action`；可判断结果时应有 `event.outcome`。
 

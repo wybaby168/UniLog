@@ -1,0 +1,157 @@
+{
+  "properties": [
+    {
+      "name": "flyfish.unilog.mode",
+      "type": "dev.flyfish.unilog.config.LoggingMode",
+      "defaultValue": "AUTO",
+      "description": "AUTO, LOCAL, CONSOLE, FILE, or BOTH."
+    },
+    {
+      "name": "flyfish.unilog.backend",
+      "type": "dev.flyfish.unilog.config.LoggingBackend",
+      "defaultValue": "AUTO",
+      "description": "AUTO, LOGBACK, or LOG4J2. Exactly one backend must be present."
+    },
+    {
+      "name": "flyfish.unilog.environment",
+      "type": "java.lang.String",
+      "description": "Stable deployment environment written to service.environment."
+    },
+    {
+      "name": "flyfish.unilog.service-version",
+      "type": "java.lang.String",
+      "defaultValue": "unknown",
+      "description": "Deployed service version."
+    },
+    {
+      "name": "flyfish.unilog.node-name",
+      "type": "java.lang.String",
+      "description": "Unique instance or host name used by ECS and the default file path."
+    },
+    {
+      "name": "flyfish.unilog.root-level",
+      "type": "java.lang.String",
+      "defaultValue": "INFO",
+      "description": "Root log level."
+    },
+    {
+      "name": "flyfish.unilog.retention-days",
+      "type": "java.lang.Integer",
+      "defaultValue": 186,
+      "description": "Daily archive history window. Capacity caps may delete older logs sooner."
+    },
+    {
+      "name": "flyfish.unilog.force-config",
+      "type": "java.lang.Boolean",
+      "defaultValue": false,
+      "description": "Override an explicitly supplied logging.config. Leave false during migrations."
+    },
+    {
+      "name": "flyfish.unilog.file.base-dir",
+      "type": "java.lang.String",
+      "description": "Base directory for FILE or BOTH mode."
+    },
+    {
+      "name": "flyfish.unilog.file.application.max-file-size",
+      "type": "java.lang.String",
+      "defaultValue": "100MB"
+    },
+    {
+      "name": "flyfish.unilog.file.application.total-size-cap",
+      "type": "java.lang.String",
+      "defaultValue": "20GB"
+    },
+    {
+      "name": "flyfish.unilog.file.access.max-file-size",
+      "type": "java.lang.String",
+      "defaultValue": "200MB"
+    },
+    {
+      "name": "flyfish.unilog.file.access.total-size-cap",
+      "type": "java.lang.String",
+      "defaultValue": "40GB"
+    },
+    {
+      "name": "flyfish.unilog.file.audit.max-file-size",
+      "type": "java.lang.String",
+      "defaultValue": "100MB"
+    },
+    {
+      "name": "flyfish.unilog.file.audit.total-size-cap",
+      "type": "java.lang.String",
+      "defaultValue": "20GB"
+    },
+    {
+      "name": "flyfish.unilog.async.application-queue-size",
+      "type": "java.lang.Integer",
+      "defaultValue": 8192
+    },
+    {
+      "name": "flyfish.unilog.async.access-queue-size",
+      "type": "java.lang.Integer",
+      "defaultValue": 16384
+    },
+    {
+      "name": "flyfish.unilog.access.enabled",
+      "type": "java.lang.Boolean",
+      "defaultValue": true
+    },
+    {
+      "name": "flyfish.unilog.access.request-id-header",
+      "type": "java.lang.String",
+      "defaultValue": "X-Request-ID"
+    },
+    {
+      "name": "flyfish.unilog.access.response-request-id-header",
+      "type": "java.lang.Boolean",
+      "defaultValue": true
+    },
+    {
+      "name": "flyfish.unilog.access.trust-forwarded-headers",
+      "type": "java.lang.Boolean",
+      "defaultValue": false,
+      "description": "Accept Forwarded/X-Forwarded-For only when the direct peer belongs to trusted-proxy-cidrs."
+    },
+    {
+      "name": "flyfish.unilog.access.trusted-proxy-cidrs",
+      "type": "java.util.List<java.lang.String>",
+      "description": "Explicit IPv4/IPv6 CIDR allowlist for direct reverse proxies. Required when forwarded headers are trusted."
+    },
+    {
+      "name": "flyfish.unilog.access.max-forwarded-header-length",
+      "type": "java.lang.Integer",
+      "defaultValue": 8192,
+      "description": "Maximum accepted length of either forwarding header, in characters."
+    },
+    {
+      "name": "flyfish.unilog.access.max-forwarded-hops",
+      "type": "java.lang.Integer",
+      "defaultValue": 32,
+      "description": "Maximum accepted number of proxy hops in a forwarding chain."
+    },
+    {
+      "name": "flyfish.unilog.access.include-user-agent",
+      "type": "java.lang.Boolean",
+      "defaultValue": false
+    },
+    {
+      "name": "flyfish.unilog.access.filter-order",
+      "type": "java.lang.Integer",
+      "defaultValue": -2147483548
+    },
+    {
+      "name": "flyfish.unilog.access.excluded-paths",
+      "type": "java.util.List<java.lang.String>"
+    },
+    {
+      "name": "flyfish.unilog.security.max-value-length",
+      "type": "java.lang.Integer",
+      "defaultValue": 8192
+    },
+    {
+      "name": "flyfish.unilog.security.max-field-count",
+      "type": "java.lang.Integer",
+      "defaultValue": 64
+    }
+  ]
+}

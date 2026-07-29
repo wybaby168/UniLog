@@ -1,5 +1,5 @@
-<!-- Import unified-logging-bom in dependencyManagement, then add: -->
+<!-- Import unilog-bom in dependencyManagement, then add: -->
 <dependency>
-  <groupId>com.company.platform</groupId>
-  <artifactId>unified-logging-spring-boot2-starter-logback</artifactId>
+  <groupId>dev.flyfish</groupId>
+  <artifactId>unilog-spring-boot2-starter-logback</artifactId>
 </dependency>

@@ -1,6 +1,6 @@
 [OUTPUT]
     Name                opensearch
-    Match               springboot.*
+    Match               unilog.*
     Host                ${OPENSEARCH_HOST}
     Port                9200
     TLS                 On

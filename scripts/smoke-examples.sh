@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Starts every reference application and validates health and structured log output.
 set -euo pipefail
 ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 cd "$ROOT"
@@ -37,7 +38,7 @@ run_demo() {
   jar=$(find "examples/$module/target" -maxdepth 1 -type f -name '*.jar' ! -name '*.original' | head -1)
   [[ -n "$jar" ]] || { echo "No runnable JAR for $module" >&2; return 1; }
   local out="$TMP/$module.ndjson"
-  "$java_cmd" -jar "$jar" --company.logging.mode=console >"$out" 2>&1 &
+  "$java_cmd" -jar "$jar" --flyfish.unilog.mode=console >"$out" 2>&1 &
   local pid=$!
   local ready=0
   for _ in $(seq 1 90); do
@@ -71,7 +72,7 @@ for n,line in enumerate(open(p,encoding='utf-8'),1):
     if not line: continue
     try: obj=json.loads(line)
     except Exception as e: raise SystemExit(f'{p}:{n}: not JSON: {e}: {line[:200]}')
-    if obj.get('application.logging.schema_version')=='1.0': seen+=1
+    if obj.get('unilog.schema_version')=='1.0': seen+=1
 if not seen: raise SystemExit(f'{p}: no unified JSON events')
 print(f'OK {p} unified_events={seen}')
 PY

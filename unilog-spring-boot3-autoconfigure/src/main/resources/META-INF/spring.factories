@@ -1,0 +1,2 @@
+org.springframework.boot.env.EnvironmentPostProcessor=\
+dev.flyfish.unilog.spring.boot3.UniLogEnvironmentPostProcessor

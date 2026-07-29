@@ -11,14 +11,16 @@ from pathlib import Path
 from typing import Callable
 
 REQUIRED_MODULES = {
-    "unified-logging-core",
-    "unified-logging-spring-boot2-autoconfigure",
-    "unified-logging-spring-boot3-autoconfigure",
-    "unified-logging-spring-boot2-starter-logback",
-    "unified-logging-spring-boot2-starter-log4j2",
-    "unified-logging-spring-boot3-starter-logback",
-    "unified-logging-spring-boot3-starter-log4j2",
-    "unified-logging-bom",
+    "unilog-core",
+    "unilog-logback-support",
+    "unilog-log4j2-support",
+    "unilog-spring-boot2-autoconfigure",
+    "unilog-spring-boot3-autoconfigure",
+    "unilog-spring-boot2-starter-logback",
+    "unilog-spring-boot2-starter-log4j2",
+    "unilog-spring-boot3-starter-logback",
+    "unilog-spring-boot3-starter-log4j2",
+    "unilog-bom",
     "examples",
 }
 EXCLUDED_SCAN_DIRS = {".git", "target", "__pycache__"}
@@ -70,7 +72,7 @@ def main() -> int:
 
     required_files = [
         "README.md", "pom.xml", "LICENSE", "SECURITY.md", "VALIDATION_REPORT.md",
-        "schema/unified-logging-event.schema.json", "schema/field-registry.csv",
+        "schema/unilog-event.schema.json", "schema/field-registry.csv",
         "tools/validate-ndjson.py", "tools/scan-sensitive-logging.py",
         "scripts/build-all.sh", "scripts/smoke-examples.sh",
         "ops/elastic/ilm-186-days.json", "ops/opensearch/ism-186-days.json",
@@ -99,7 +101,7 @@ def main() -> int:
         for path in source_files(root, "*.yml") + source_files(root, "*.yaml"):
             checks.run(f"YAML {path.relative_to(root)}", lambda p=path: yaml.safe_load(text(p)))
 
-    configs = root / "unified-logging-core/src/main/resources/unified-logging"
+    configs = root / "unilog-core/src/main/resources/unilog"
     logback = [configs / "logback" / f"{mode}.xml" for mode in ("local", "console", "file", "both")]
     log4j2 = [configs / "log4j2" / f"{mode}.xml" for mode in ("local", "console", "file", "both")]
     checks.check("eight backend configurations", all(p.is_file() for p in logback + log4j2))
@@ -120,15 +122,15 @@ def main() -> int:
 
     all_prod = "\n".join(text(p) for p in [configs / b / m for b in ("logback", "log4j2") for m in ("console.xml", "file.xml", "both.xml")])
     checks.check("three ECS datasets", all(suffix in all_prod for suffix in (".application", ".access", ".audit")))
-    checks.check("schema version emitted", "application.logging.schema_version" in all_prod)
+    checks.check("schema version emitted", "unilog.schema_version" in all_prod)
 
-    core_java = "\n".join(text(p) for p in (root / "unified-logging-core/src/main/java").rglob("*.java"))
+    core_java = "\n".join(text(p) for p in (root / "unilog-core/src/main/java").rglob("*.java"))
     checks.check("core backend-neutral", all(token not in core_java for token in
                  ("import ch.qos.logback", "import org.apache.logging.log4j", "import javax.servlet", "import jakarta.servlet")))
     checks.check("core avoids newer Java syntax", " record " not in core_java and "sealed " not in core_java)
 
-    boot2_java = "\n".join(text(p) for p in (root / "unified-logging-spring-boot2-autoconfigure/src/main/java").rglob("*.java"))
-    boot3_java = "\n".join(text(p) for p in (root / "unified-logging-spring-boot3-autoconfigure/src/main/java").rglob("*.java"))
+    boot2_java = "\n".join(text(p) for p in (root / "unilog-spring-boot2-autoconfigure/src/main/java").rglob("*.java"))
+    boot3_java = "\n".join(text(p) for p in (root / "unilog-spring-boot3-autoconfigure/src/main/java").rglob("*.java"))
     checks.check("Boot 2 uses javax", "javax.servlet" in boot2_java and "jakarta.servlet" not in boot2_java)
     checks.check("Boot 3/4 uses jakarta", "jakarta.servlet" in boot3_java and "javax.servlet" not in boot3_java)
 
@@ -157,7 +159,7 @@ def main() -> int:
 
     try:
         import jsonschema  # type: ignore
-        schema = json.loads(text(root / "schema/unified-logging-event.schema.json"))
+        schema = json.loads(text(root / "schema/unilog-event.schema.json"))
         validator = jsonschema.Draft202012Validator(schema)
         count = 0
         for sample in sorted((root / "schema/samples").glob("*.ndjson")):

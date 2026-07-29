@@ -6,6 +6,6 @@
       {"name": "hot", "actions": [], "transitions": [{"state_name": "delete", "conditions": {"min_index_age": "186d"}}]},
       {"name": "delete", "actions": [{"delete": {}}], "transitions": []}
     ],
-    "ism_template": [{"index_patterns": ["logs-springboot-*"], "priority": 100}]
+    "ism_template": [{"index_patterns": ["logs-unilog-*"], "priority": 100}]
   }
 }

@@ -1,3 +1,4 @@
+# Enforces safe, structured logging practices in Java services adopting UniLog.
 rules:
   - id: company-java-no-system-out
     languages: [java]
