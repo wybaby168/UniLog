@@ -1,0 +1,4 @@
+dependencies {
+    implementation platform("com.company.platform:unified-logging-bom:1.0.0")
+    implementation "com.company.platform:unified-logging-spring-boot3-starter-logback"
+}

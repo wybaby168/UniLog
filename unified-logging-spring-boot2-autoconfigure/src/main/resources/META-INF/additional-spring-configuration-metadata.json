@@ -1,0 +1,140 @@
+{
+  "properties": [
+    {
+      "name": "company.logging.mode",
+      "type": "com.company.platform.logging.LoggingMode",
+      "defaultValue": "AUTO",
+      "description": "AUTO, LOCAL, CONSOLE, FILE, or BOTH."
+    },
+    {
+      "name": "company.logging.backend",
+      "type": "com.company.platform.logging.LoggingBackend",
+      "defaultValue": "AUTO",
+      "description": "AUTO, LOGBACK, or LOG4J2. Exactly one backend must be present."
+    },
+    {
+      "name": "company.logging.environment",
+      "type": "java.lang.String",
+      "description": "Stable deployment environment written to service.environment."
+    },
+    {
+      "name": "company.logging.service-version",
+      "type": "java.lang.String",
+      "defaultValue": "unknown",
+      "description": "Deployed service version."
+    },
+    {
+      "name": "company.logging.node-name",
+      "type": "java.lang.String",
+      "description": "Unique instance or host name used by ECS and the default file path."
+    },
+    {
+      "name": "company.logging.root-level",
+      "type": "java.lang.String",
+      "defaultValue": "INFO",
+      "description": "Root log level."
+    },
+    {
+      "name": "company.logging.retention-days",
+      "type": "java.lang.Integer",
+      "defaultValue": 186,
+      "description": "Daily archive history window. Capacity caps may delete older logs sooner."
+    },
+    {
+      "name": "company.logging.force-config",
+      "type": "java.lang.Boolean",
+      "defaultValue": false,
+      "description": "Override an explicitly supplied logging.config. Leave false during migrations."
+    },
+    {
+      "name": "company.logging.file.base-dir",
+      "type": "java.lang.String",
+      "description": "Base directory for FILE or BOTH mode."
+    },
+    {
+      "name": "company.logging.file.application.max-file-size",
+      "type": "java.lang.String",
+      "defaultValue": "100MB"
+    },
+    {
+      "name": "company.logging.file.application.total-size-cap",
+      "type": "java.lang.String",
+      "defaultValue": "20GB"
+    },
+    {
+      "name": "company.logging.file.access.max-file-size",
+      "type": "java.lang.String",
+      "defaultValue": "200MB"
+    },
+    {
+      "name": "company.logging.file.access.total-size-cap",
+      "type": "java.lang.String",
+      "defaultValue": "40GB"
+    },
+    {
+      "name": "company.logging.file.audit.max-file-size",
+      "type": "java.lang.String",
+      "defaultValue": "100MB"
+    },
+    {
+      "name": "company.logging.file.audit.total-size-cap",
+      "type": "java.lang.String",
+      "defaultValue": "20GB"
+    },
+    {
+      "name": "company.logging.async.application-queue-size",
+      "type": "java.lang.Integer",
+      "defaultValue": 8192
+    },
+    {
+      "name": "company.logging.async.access-queue-size",
+      "type": "java.lang.Integer",
+      "defaultValue": 16384
+    },
+    {
+      "name": "company.logging.access.enabled",
+      "type": "java.lang.Boolean",
+      "defaultValue": true
+    },
+    {
+      "name": "company.logging.access.request-id-header",
+      "type": "java.lang.String",
+      "defaultValue": "X-Request-ID"
+    },
+    {
+      "name": "company.logging.access.response-request-id-header",
+      "type": "java.lang.Boolean",
+      "defaultValue": true
+    },
+    {
+      "name": "company.logging.access.trust-forwarded-headers",
+      "type": "java.lang.Boolean",
+      "defaultValue": false,
+      "description": "Enable only behind a trusted proxy that removes spoofed forwarding headers."
+    },
+    {
+      "name": "company.logging.access.include-user-agent",
+      "type": "java.lang.Boolean",
+      "defaultValue": false
+    },
+    {
+      "name": "company.logging.access.filter-order",
+      "type": "java.lang.Integer",
+      "defaultValue": -2147483548
+    },
+    {
+      "name": "company.logging.access.excluded-paths",
+      "type": "java.util.List<java.lang.String>"
+    },
+    {
+      "name": "company.logging.security.max-value-length",
+      "type": "java.lang.Integer",
+      "defaultValue": 8192
+    },
+    {
+      "name": "company.logging.security.max-field-count",
+      "type": "java.lang.Integer",
+      "defaultValue": 64
+    }
+  ]
+}

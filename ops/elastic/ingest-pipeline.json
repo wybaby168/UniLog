@@ -1,0 +1,12 @@
+{
+  "description": "Normalize unified Spring Boot logging fields",
+  "processors": [
+    {"convert": {"field": "event.duration", "type": "long", "ignore_missing": true, "ignore_failure": true}},
+    {"convert": {"field": "http.response.status_code", "type": "integer", "ignore_missing": true, "ignore_failure": true}},
+    {"set": {"field": "event.ingested", "value": "{{{_ingest.timestamp}}}"}}
+  ],
+  "on_failure": [
+    {"append": {"field": "tags", "value": "unified_logging_parse_failure"}},
+    {"set": {"field": "error.message", "value": "{{{_ingest.on_failure_message}}}"}}
+  ]
+}

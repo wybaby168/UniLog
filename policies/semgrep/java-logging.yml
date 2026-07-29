@@ -1,0 +1,43 @@
+rules:
+  - id: company-java-no-system-out
+    languages: [java]
+    message: Use the unified logging framework instead of System.out/System.err.
+    severity: ERROR
+    pattern-either:
+      - pattern: System.out.$M(...)
+      - pattern: System.err.$M(...)
+  - id: company-java-no-print-stack-trace
+    languages: [java]
+    message: Log an exception once at the handling boundary; do not call printStackTrace.
+    severity: ERROR
+    pattern: $E.printStackTrace(...)
+  - id: company-java-no-direct-logback-import
+    languages: [java]
+    message: Business code must not depend on Logback APIs.
+    severity: ERROR
+    pattern-regex: 'import\\s+ch\\.qos\\.logback\\.'
+  - id: company-java-no-direct-log4j2-import
+    languages: [java]
+    message: Business code must use SLF4J, not Log4j2 APIs.
+    severity: ERROR
+    pattern-regex: 'import\\s+org\\.apache\\.logging\\.log4j\\.'
+  - id: company-java-secret-in-log-call
+    languages: [java]
+    message: Potential secret-bearing value in a log call. Remove or use an approved masked field.
+    severity: ERROR
+    patterns:
+      - pattern-either:
+          - pattern: $LOG.info(...)
+          - pattern: $LOG.warn(...)
+          - pattern: $LOG.error(...)
+          - pattern: $LOG.debug(...)
+          - pattern: $LOG.trace(...)
+      - metavariable-regex:
+          metavariable: $LOG
+          regex: '(?i).*(log|logger).*'
+      - pattern-regex: '(?i)(password|passwd|authorization|access.?token|refresh.?token|cookie|api.?key|secret)'
+  - id: company-java-request-body-logging
+    languages: [java]
+    message: Do not log complete HTTP request/response bodies.
+    severity: WARNING
+    pattern-regex: '(?i)(logger|log)\\.(info|warn|error|debug|trace).*?(getInputStream|getReader|requestBody|responseBody)'

@@ -1,0 +1,25 @@
+{
+  "index_patterns": ["logs-springboot-*"] ,
+  "priority": 500,
+  "template": {
+    "settings": {
+      "number_of_shards": 1,
+      "number_of_replicas": 1
+    },
+    "mappings": {
+      "properties": {
+        "application": {"properties": {"logging": {"properties": {"schema_version": {"type": "keyword"}}}}},
+        "event": {"properties": {"duration": {"type": "long"}, "action": {"type": "keyword"}, "dataset": {"type": "keyword"}}},
+        "http": {"properties": {"response": {"properties": {"status_code": {"type": "integer"}}}}},
+        "request": {"properties": {"id": {"type": "keyword"}}},
+        "trace": {"properties": {"id": {"type": "keyword"}}},
+        "span": {"properties": {"id": {"type": "keyword"}}},
+        "error": {"properties": {"code": {"type": "keyword"}}}
+      },
+      "dynamic_templates": [
+        {"business_strings": {"path_match": "business.*", "match_mapping_type": "string", "mapping": {"type": "keyword", "ignore_above": 2048}}}
+      ]
+    }
+  },
+  "_meta": {"owner": "platform-logging", "schema_version": "1.0"}
+}

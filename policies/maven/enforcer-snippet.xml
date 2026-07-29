@@ -1,0 +1,24 @@
+<!-- Merge into the company parent POM. Adjust versions to the approved company BOM. -->
+<plugin>
+  <groupId>org.apache.maven.plugins</groupId>
+  <artifactId>maven-enforcer-plugin</artifactId>
+  <executions>
+    <execution>
+      <id>logging-dependency-policy</id>
+      <goals><goal>enforce</goal></goals>
+      <configuration>
+        <rules>
+          <dependencyConvergence/>
+          <bannedDependencies>
+            <excludes>
+              <exclude>log4j:log4j</exclude>
+              <exclude>org.slf4j:slf4j-log4j12</exclude>
+              <exclude>commons-logging:commons-logging</exclude>
+            </excludes>
+            <searchTransitive>true</searchTransitive>
+          </bannedDependencies>
+        </rules>
+      </configuration>
+    </execution>
+  </executions>
+</plugin>

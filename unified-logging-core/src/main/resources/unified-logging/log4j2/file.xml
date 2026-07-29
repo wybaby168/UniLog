@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Configuration status="WARN">
+
+    <Properties>
+        <Property name="SERVICE_NAME">${sys:ULOG_SERVICE_NAME:-unknown-service}</Property>
+        <Property name="SERVICE_VERSION">${sys:ULOG_SERVICE_VERSION:-unknown}</Property>
+        <Property name="SERVICE_ENV">${sys:ULOG_SERVICE_ENVIRONMENT:-unknown}</Property>
+        <Property name="SERVICE_NODE">${sys:ULOG_SERVICE_NODE_NAME:-unknown-node}</Property>
+        <Property name="LOG_BASE">${sys:ULOG_LOG_BASE:-./logs/unknown-service/unknown-node}</Property>
+        <Property name="RETENTION_PERIOD">${sys:ULOG_RETENTION_PERIOD:-P186D}</Property>
+        <Property name="APP_MAX_FILE_SIZE">${sys:ULOG_APP_MAX_FILE_SIZE:-100MB}</Property>
+        <Property name="ACCESS_MAX_FILE_SIZE">${sys:ULOG_ACCESS_MAX_FILE_SIZE:-200MB}</Property>
+        <Property name="AUDIT_MAX_FILE_SIZE">${sys:ULOG_AUDIT_MAX_FILE_SIZE:-100MB}</Property>
+        <Property name="APP_TOTAL_SIZE_CAP">${sys:ULOG_APP_TOTAL_SIZE_CAP:-20GB}</Property>
+        <Property name="ACCESS_TOTAL_SIZE_CAP">${sys:ULOG_ACCESS_TOTAL_SIZE_CAP:-40GB}</Property>
+        <Property name="AUDIT_TOTAL_SIZE_CAP">${sys:ULOG_AUDIT_TOTAL_SIZE_CAP:-20GB}</Property>
+    </Properties>
+    <Appenders>
+        <RollingRandomAccessFile name="APP_FILE"
+                                 fileName="${LOG_BASE}/current/application.json"
+                                 filePattern="${LOG_BASE}/archive/application/application-%d{yyyy-MM-dd}{UTC}-%i.json.gz"
+                                 append="true"
+                                 immediateFlush="false">
+            <EcsLayout serviceName="${SERVICE_NAME}"
+                       serviceVersion="${SERVICE_VERSION}"
+                       serviceEnvironment="${SERVICE_ENV}"
+                       serviceNodeName="${SERVICE_NODE}"
+                       eventDataset="${SERVICE_NAME}.application"
+                       includeOrigin="false"
+                       stackTraceAsArray="false">
+                <KeyValuePair key="application.logging.schema_version" value="1.0"/>
+            </EcsLayout>
+            <Policies>
+                <OnStartupTriggeringPolicy minSize="0"/>
+                <TimeBasedTriggeringPolicy interval="1" modulate="true"/>
+                <SizeBasedTriggeringPolicy size="${APP_MAX_FILE_SIZE}"/>
+            </Policies>
+            <DefaultRolloverStrategy max="10000" compressionLevel="6">
+                <Delete basePath="${LOG_BASE}/archive/application" maxDepth="1">
+                    <SortByModificationTime recentFirst="true"/>
+                    <IfAll>
+                        <IfFileName glob="application-*.json.gz"/>
+                        <IfAny>
+                            <IfLastModified age="${RETENTION_PERIOD}"/>
+                            <IfAccumulatedFileSize exceeds="${APP_TOTAL_SIZE_CAP}"/>
+                        </IfAny>
+                    </IfAll>
+                </Delete>
+            </DefaultRolloverStrategy>
+        </RollingRandomAccessFile>
+        <RollingRandomAccessFile name="ACCESS_FILE"
+                                 fileName="${LOG_BASE}/current/access.json"
+                                 filePattern="${LOG_BASE}/archive/access/access-%d{yyyy-MM-dd}{UTC}-%i.json.gz"
+                                 append="true"
+                                 immediateFlush="false">
+            <EcsLayout serviceName="${SERVICE_NAME}"
+                       serviceVersion="${SERVICE_VERSION}"
+                       serviceEnvironment="${SERVICE_ENV}"
+                       serviceNodeName="${SERVICE_NODE}"
+                       eventDataset="${SERVICE_NAME}.access"
+                       includeOrigin="false"
+                       stackTraceAsArray="false">
+                <KeyValuePair key="application.logging.schema_version" value="1.0"/>
+            </EcsLayout>
+            <Policies>
+                <OnStartupTriggeringPolicy minSize="0"/>
+                <TimeBasedTriggeringPolicy interval="1" modulate="true"/>
+                <SizeBasedTriggeringPolicy size="${ACCESS_MAX_FILE_SIZE}"/>
+            </Policies>
+            <DefaultRolloverStrategy max="10000" compressionLevel="6">
+                <Delete basePath="${LOG_BASE}/archive/access" maxDepth="1">
+                    <SortByModificationTime recentFirst="true"/>
+                    <IfAll>
+                        <IfFileName glob="access-*.json.gz"/>
+                        <IfAny>
+                            <IfLastModified age="${RETENTION_PERIOD}"/>
+                            <IfAccumulatedFileSize exceeds="${ACCESS_TOTAL_SIZE_CAP}"/>
+                        </IfAny>
+                    </IfAll>
+                </Delete>
+            </DefaultRolloverStrategy>
+        </RollingRandomAccessFile>
+        <RollingRandomAccessFile name="AUDIT_FILE"
+                                 fileName="${LOG_BASE}/current/audit.json"
+                                 filePattern="${LOG_BASE}/archive/audit/audit-%d{yyyy-MM-dd}{UTC}-%i.json.gz"
+                                 append="true"
+                                 immediateFlush="true">
+            <EcsLayout serviceName="${SERVICE_NAME}"
+                       serviceVersion="${SERVICE_VERSION}"
+                       serviceEnvironment="${SERVICE_ENV}"
+                       serviceNodeName="${SERVICE_NODE}"
+                       eventDataset="${SERVICE_NAME}.audit"
+                       includeOrigin="false"
+                       stackTraceAsArray="false">
+                <KeyValuePair key="application.logging.schema_version" value="1.0"/>
+            </EcsLayout>
+            <Policies>
+                <OnStartupTriggeringPolicy minSize="0"/>
+                <TimeBasedTriggeringPolicy interval="1" modulate="true"/>
+                <SizeBasedTriggeringPolicy size="${AUDIT_MAX_FILE_SIZE}"/>
+            </Policies>
+            <DefaultRolloverStrategy max="10000" compressionLevel="6">
+                <Delete basePath="${LOG_BASE}/archive/audit" maxDepth="1">
+                    <SortByModificationTime recentFirst="true"/>
+                    <IfAll>
+                        <IfFileName glob="audit-*.json.gz"/>
+                        <IfAny>
+                            <IfLastModified age="${RETENTION_PERIOD}"/>
+                            <IfAccumulatedFileSize exceeds="${AUDIT_TOTAL_SIZE_CAP}"/>
+                        </IfAny>
+                    </IfAll>
+                </Delete>
+            </DefaultRolloverStrategy>
+        </RollingRandomAccessFile>
+        <Async name="ASYNC_APP_FILE" bufferSize="${sys:ULOG_APP_QUEUE_SIZE:-8192}" blocking="true" includeLocation="false">
+            <AppenderRef ref="APP_FILE"/>
+        </Async>
+        <Async name="ASYNC_ACCESS_FILE" bufferSize="${sys:ULOG_ACCESS_QUEUE_SIZE:-16384}" blocking="true" includeLocation="false">
+            <AppenderRef ref="ACCESS_FILE"/>
+        </Async>
+    </Appenders>
+    <Loggers>
+        <Logger name="UNIFIED_ACCESS" level="info" additivity="false">
+            <AppenderRef ref="ASYNC_ACCESS_FILE"/>
+        </Logger>
+        <Logger name="UNIFIED_AUDIT" level="info" additivity="false">
+            <AppenderRef ref="AUDIT_FILE"/>
+        </Logger>
+        <Root level="${sys:ULOG_ROOT_LEVEL:-info}">
+            <AppenderRef ref="ASYNC_APP_FILE"/>
+        </Root>
+    </Loggers>
+</Configuration>

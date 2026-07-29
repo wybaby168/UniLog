@@ -1,0 +1,7 @@
+configurations.configureEach {
+    exclude group: "org.springframework.boot", module: "spring-boot-starter-logging"
+}
+dependencies {
+    implementation platform("com.company.platform:unified-logging-bom:1.0.0")
+    implementation "com.company.platform:unified-logging-spring-boot3-starter-log4j2"
+}

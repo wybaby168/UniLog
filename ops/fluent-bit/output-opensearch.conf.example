@@ -1,0 +1,13 @@
+[OUTPUT]
+    Name                opensearch
+    Match               springboot.*
+    Host                ${OPENSEARCH_HOST}
+    Port                9200
+    TLS                 On
+    TLS.Verify          On
+    HTTP_User           ${OPENSEARCH_USER}
+    HTTP_Passwd         ${OPENSEARCH_PASSWORD}
+    Index               logs-springboot-%Y.%m.%d
+    Suppress_Type_Name  On
+    Generate_ID         On
+    Retry_Limit         False

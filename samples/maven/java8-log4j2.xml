@@ -1,0 +1,5 @@
+<!-- Exclude spring-boot-starter-logging from every Boot starter, import the BOM, then add: -->
+<dependency>
+  <groupId>com.company.platform</groupId>
+  <artifactId>unified-logging-spring-boot2-starter-log4j2</artifactId>
+</dependency>

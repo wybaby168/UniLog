@@ -1,0 +1,72 @@
+# File-mode reference. Replace paths, namespace, TLS, and output credentials.
+# Read only current files; the application owns archive rotation/compression.
+filebeat.inputs:
+  - type: filestream
+    id: unified-application
+    enabled: true
+    paths: ["/var/log/company/*/*/current/application.json"]
+    parsers:
+      - ndjson:
+          target: ""
+          add_error_key: true
+          expand_keys: true
+    fields_under_root: true
+    fields:
+      data_stream.type: logs
+      data_stream.dataset: springboot.application
+      data_stream.namespace: prod
+
+  - type: filestream
+    id: unified-access
+    enabled: true
+    paths: ["/var/log/company/*/*/current/access.json"]
+    parsers:
+      - ndjson:
+          target: ""
+          add_error_key: true
+          expand_keys: true
+    fields_under_root: true
+    fields:
+      data_stream.type: logs
+      data_stream.dataset: springboot.access
+      data_stream.namespace: prod
+
+  - type: filestream
+    id: unified-audit
+    enabled: true
+    paths: ["/var/log/company/*/*/current/audit.json"]
+    parsers:
+      - ndjson:
+          target: ""
+          add_error_key: true
+          expand_keys: true
+    fields_under_root: true
+    fields:
+      data_stream.type: logs
+      data_stream.dataset: springboot.audit
+      data_stream.namespace: prod
+
+processors:
+  - convert:
+      fields:
+        - {from: event.duration, type: long}
+        - {from: http.response.status_code, type: integer}
+      ignore_missing: true
+      fail_on_error: false
+  - add_fields:
+      target: application.collector
+      fields:
+        name: filebeat
+  - add_host_metadata: ~
+
+# Prefer a mutually authenticated Logstash/ingest gateway in enterprise deployments.
+# Credentials must come from the Filebeat keystore or secret manager.
+output.elasticsearch:
+  hosts: ["${ELASTICSEARCH_HOSTS:https://elasticsearch.example.internal:9200}"]
+  api_key: "${ELASTICSEARCH_API_KEY}"
+  ssl.certificate_authorities: ["/etc/filebeat/certs/ca.crt"]
+  index: "%{[data_stream.type]}-%{[data_stream.dataset]}-%{[data_stream.namespace]}"
+
+setup.ilm.enabled: false
+setup.template.enabled: false
+logging.level: info

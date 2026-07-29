@@ -1,0 +1,13 @@
+{
+  "index_patterns": ["logs-springboot-*"] ,
+  "data_stream": {},
+  "composed_of": ["unified-logging-mappings"],
+  "priority": 500,
+  "template": {
+    "settings": {
+      "index.lifecycle.name": "unified-logging-186d",
+      "index.default_pipeline": "unified-logging-normalize"
+    }
+  },
+  "_meta": {"owner": "platform-logging", "schema_version": "1.0"}
+}

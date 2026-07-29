@@ -1,0 +1,25 @@
+spring:
+  application:
+    name: java17-boot4-log4j2-demo
+server:
+  port: ${SERVER_PORT:8086}
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+company:
+  logging:
+    mode: ${LOG_MODE:local}
+    environment: ${APP_ENV:dev}
+    service-version: 1.0.0
+    retention-days: 186
+    file:
+      base-dir: ${LOG_BASE:./logs/java17-boot4-log4j2-demo}
+    access:
+      enabled: true
+      include-user-agent: false
+logging:
+  level:
+    root: INFO
+    com.company.examples.boot4log4j2: DEBUG

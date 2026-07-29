@@ -1,0 +1,2 @@
+org.springframework.boot.env.EnvironmentPostProcessor=\
+com.company.platform.logging.boot3.UnifiedLoggingEnvironmentPostProcessor

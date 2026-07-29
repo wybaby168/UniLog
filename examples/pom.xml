@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <parent><groupId>com.company.platform</groupId><artifactId>unified-logging-parent</artifactId><version>1.0.0</version><relativePath>../pom.xml</relativePath></parent>
+    <artifactId>unified-logging-examples</artifactId><packaging>pom</packaging>
+    <modules>
+        <module>java8-logback-demo</module>
+        <module>java8-log4j2-demo</module>
+        <module>java17-logback-demo</module>
+        <module>java17-log4j2-demo</module>
+        <module>java17-boot4-logback-demo</module>
+        <module>java17-boot4-log4j2-demo</module>
+    </modules>
+</project>

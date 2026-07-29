@@ -1,0 +1,11 @@
+{
+  "policy": {
+    "description": "Retain Spring Boot ECS logs for at least 186 days",
+    "default_state": "hot",
+    "states": [
+      {"name": "hot", "actions": [], "transitions": [{"state_name": "delete", "conditions": {"min_index_age": "186d"}}]},
+      {"name": "delete", "actions": [{"delete": {}}], "transitions": []}
+    ],
+    "ism_template": [{"index_patterns": ["logs-springboot-*"], "priority": 100}]
+  }
+}

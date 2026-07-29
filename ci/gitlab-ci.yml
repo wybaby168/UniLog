@@ -1,0 +1,23 @@
+stages: [policy, build]
+
+variables:
+  MAVEN_OPTS: "-Dmaven.repo.local=$CI_PROJECT_DIR/.m2/repository"
+
+cache:
+  paths: [.m2/repository]
+
+policy:
+  stage: policy
+  image: python:3.12-slim
+  before_script: ["pip install --disable-pip-version-check pyyaml jsonschema"]
+  script: ["bash scripts/verify-distribution.sh"]
+
+legacy-java8:
+  stage: build
+  image: maven:3.9-eclipse-temurin-8
+  script: ["bash scripts/build-legacy-java8.sh"]
+
+modern-java17:
+  stage: build
+  image: maven:3.9-eclipse-temurin-17
+  script: ["bash scripts/build-modern-java17.sh"]
