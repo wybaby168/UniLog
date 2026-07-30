@@ -2,6 +2,7 @@
 
 import { ArrowLeft, ArrowRight, BookOpen, GitFork, ListTree } from "lucide-react";
 import Link from "next/link";
+import { useEffect, useRef } from "react";
 import { SiteFooter } from "../../components/SiteFooter";
 import { SiteHeader } from "../../components/SiteHeader";
 
@@ -24,6 +25,108 @@ type DocumentContentProps = {
 
 function cleanTitle(title: string) {
   return title.replace(/^UniLog[：:]\s*/, "");
+}
+
+function MarkdownDocument({ html }: { html: string }) {
+  const rootRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!root) return;
+
+    async function renderDiagrams() {
+      const { default: mermaid } = await import("mermaid");
+      mermaid.initialize({
+        startOnLoad: false,
+        securityLevel: "strict",
+        suppressErrorRendering: true,
+        theme: "base",
+        themeVariables: {
+          background: "#0e0e16",
+          primaryColor: "#191629",
+          primaryTextColor: "#eeedf3",
+          primaryBorderColor: "#9c7cff",
+          lineColor: "#7bdcff",
+          secondaryColor: "#111c28",
+          secondaryTextColor: "#d9f8ff",
+          secondaryBorderColor: "#4fc9dd",
+          tertiaryColor: "#10101a",
+          tertiaryTextColor: "#c9c6d4",
+          tertiaryBorderColor: "#353345",
+          edgeLabelBackground: "#0e0e16",
+          fontFamily: 'Inter, "PingFang SC", system-ui, sans-serif',
+        },
+        flowchart: {
+          curve: "basis",
+          htmlLabels: true,
+          padding: 18,
+        },
+      });
+
+      const diagrams = root.querySelectorAll<HTMLElement>(
+        '.mermaid-block[data-mermaid-state="pending"]',
+      );
+
+      await Promise.all(
+        [...diagrams].map(async (diagram, index) => {
+          const source = diagram.querySelector("code")?.textContent?.trim();
+          const canvas = diagram.querySelector<HTMLElement>(".mermaid-canvas");
+          const status = diagram.querySelector<HTMLElement>(".mermaid-status");
+          if (!source || !canvas) return;
+
+          diagram.dataset.mermaidState = "rendering";
+
+          try {
+            const id = `unilog-mermaid-${Date.now()}-${index}`;
+            const { svg, bindFunctions } = await mermaid.render(id, source);
+            if (!diagram.isConnected) return;
+            canvas.innerHTML = svg;
+            bindFunctions?.(canvas);
+            diagram.dataset.mermaidState = "rendered";
+            if (status) status.textContent = "交互图表";
+          } catch (error) {
+            diagram.dataset.mermaidState = "error";
+            if (status) status.textContent = "渲染失败 · 已显示源码";
+            console.error("Unable to render Mermaid diagram", error);
+          }
+        }),
+      );
+    }
+
+    function copyCode(event: MouseEvent) {
+      const target = event.target as HTMLElement;
+      const button = target.closest<HTMLButtonElement>("[data-copy-code]");
+      if (!button) return;
+
+      const code = button
+        .closest<HTMLElement>(".code-block")
+        ?.querySelector("code")
+        ?.textContent;
+      if (!code) return;
+
+      void navigator.clipboard.writeText(code).then(() => {
+        button.textContent = "已复制";
+        button.dataset.copied = "true";
+        window.setTimeout(() => {
+          button.textContent = "复制";
+          delete button.dataset.copied;
+        }, 1600);
+      });
+    }
+
+    root.addEventListener("click", copyCode);
+    void renderDiagrams();
+
+    return () => root.removeEventListener("click", copyCode);
+  }, [html]);
+
+  return (
+    <div
+      className="markdown-body"
+      dangerouslySetInnerHTML={{ __html: html }}
+      ref={rootRef}
+    />
+  );
 }
 
 export function DocumentContent({
@@ -66,7 +169,7 @@ export function DocumentContent({
             <span>/</span>
             <span>{document.section}</span>
           </div>
-          <div className="markdown-body" dangerouslySetInnerHTML={{ __html: html }} />
+          <MarkdownDocument html={html} />
           <div className="document-source">
             <GitFork size={16} />
             <span>这篇文档来自源码仓库</span>

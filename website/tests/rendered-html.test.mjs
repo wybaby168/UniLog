@@ -44,22 +44,26 @@ test("server-renders the finished UniLog homepage", async () => {
 });
 
 test("publishes the complete documentation and API entrypoints", async () => {
-  const [docsResponse, apiResponse, guideResponse, docsData, apiData] = await Promise.all([
-    render("/docs"),
-    render("/api"),
-    render("/docs/04-integration-guide"),
-    readFile(new URL("../content/docs.generated.json", import.meta.url), "utf8"),
-    readFile(new URL("../content/api.generated.json", import.meta.url), "utf8"),
-  ]);
+  const [docsResponse, apiResponse, guideResponse, readmeResponse, docsData, apiData] =
+    await Promise.all([
+      render("/docs"),
+      render("/api"),
+      render("/docs/04-integration-guide"),
+      render("/docs/overview"),
+      readFile(new URL("../content/docs.generated.json", import.meta.url), "utf8"),
+      readFile(new URL("../content/api.generated.json", import.meta.url), "utf8"),
+    ]);
 
   assert.equal(docsResponse.status, 200);
   assert.equal(apiResponse.status, 200);
   assert.equal(guideResponse.status, 200);
+  assert.equal(readmeResponse.status, 200);
 
-  const [docsHtml, apiHtml, guideHtml] = await Promise.all([
+  const [docsHtml, apiHtml, guideHtml, readmeHtml] = await Promise.all([
     docsResponse.text(),
     apiResponse.text(),
     guideResponse.text(),
+    readmeResponse.text(),
   ]);
   const documents = JSON.parse(docsData);
   const apiEntries = JSON.parse(apiData);
@@ -72,6 +76,10 @@ test("publishes the complete documentation and API entrypoints", async () => {
   assert.match(apiHtml, /AuditEvent/);
   assert.match(guideHtml, /五分钟接入|接入指南/);
   assert.match(guideHtml, /查看或编辑原文/);
+  assert.match(guideHtml, /class="code-block"/);
+  assert.match(guideHtml, /class="hljs-/);
+  assert.match(readmeHtml, /class="mermaid-block"/);
+  assert.match(readmeHtml, /data-mermaid-state="pending"/);
 });
 
 test("keeps generated content wired to repository sources", async () => {

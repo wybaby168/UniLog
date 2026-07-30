@@ -1,4 +1,3 @@
-import { marked } from "marked";
 import apiData from "@/content/api.generated.json";
 import docsData from "@/content/docs.generated.json";
 
@@ -69,37 +68,4 @@ export function documentToc(markdown: string): TocEntry[] {
     title: match[2].replace(/[`*_~]/g, "").trim(),
     id: slugify(match[2], index),
   }));
-}
-
-function rewriteRepositoryLinks(markdown: string) {
-  const slugByPath = new Map(
-    documents.map((document) => [document.sourcePath.toLowerCase(), document.slug]),
-  );
-
-  return markdown.replace(/\]\(([^)#]+\.md)(#[^)]+)?\)/gi, (full, link, hash = "") => {
-    const normalized = String(link)
-      .replace(/^\.\//, "")
-      .replace(/^\.\.\//, "")
-      .toLowerCase();
-    const direct = slugByPath.get(normalized);
-    const fromDocs = slugByPath.get(`docs/${normalized}`);
-    const slug = direct ?? fromDocs;
-    return slug ? `](/docs/${slug}${hash})` : full;
-  });
-}
-
-export function renderDocument(markdown: string) {
-  const toc = documentToc(markdown);
-  let headingIndex = 0;
-  const rendered = marked.parse(rewriteRepositoryLinks(markdown), {
-    gfm: true,
-    breaks: false,
-  }) as string;
-
-  return rendered.replace(/<h([23])>([\s\S]*?)<\/h\1>/g, (full, depth, title) => {
-    const item = toc[headingIndex++];
-    return item
-      ? `<h${depth} id="${item.id}"><a class="heading-anchor" href="#${item.id}" aria-label="链接到本节">#</a>${title}</h${depth}>`
-      : full;
-  });
 }

@@ -6,8 +6,8 @@ import {
   documentGroups,
   documents,
   documentToc,
-  renderDocument,
 } from "@/lib/content";
+import { renderDocument } from "@/lib/markdown";
 import { DocumentContent } from "./DocumentContent";
 
 type PageProps = { params: Promise<{ slug: string }> };
