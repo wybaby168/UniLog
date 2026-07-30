@@ -68,10 +68,11 @@ test("publishes the complete documentation and API entrypoints", async () => {
   const documents = JSON.parse(docsData);
   const apiEntries = JSON.parse(apiData);
 
-  assert.equal(documents.length, 20);
+  assert.equal(documents.length, 21);
   assert.ok(apiEntries.length >= 50);
   assert.match(docsHtml, /每一步都有答案/);
-  assert.match(docsHtml, /20<!-- --> 篇完整文档|20 篇完整文档/);
+  assert.match(docsHtml, /21<!-- --> 篇完整文档|21 篇完整文档/);
+  assert.match(docsHtml, /Maven Central 发布指南/);
   assert.match(apiHtml, /所有公开 API/);
   assert.match(apiHtml, /AuditEvent/);
   assert.match(guideHtml, /五分钟接入|接入指南/);

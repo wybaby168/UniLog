@@ -4,7 +4,10 @@
 
 [官方网站](https://uni-log.flyfish.group) ·
 [在线文档](https://uni-log.flyfish.group/docs) ·
-[Java API](https://uni-log.flyfish.group/api)
+[Java API](https://uni-log.flyfish.group/api) ·
+[Maven Central](https://central.sonatype.com/artifact/dev.flyfish/unilog-bom/2.0.0)
+
+[![Maven Central](https://img.shields.io/maven-central/v/dev.flyfish/unilog-core.svg?label=Maven%20Central)](https://central.sonatype.com/artifact/dev.flyfish/unilog-core/2.0.0)
 
 **UniLog** 是面向企业级 Spring Boot 应用的统一日志框架。它通过一个 Starter
 收敛日志后端、结构化字段、请求关联、安全脱敏、文件滚动和采集规范，让业务团队
@@ -54,7 +57,7 @@ UniLog 负责应用侧“生成一致、可关联、可治理的日志”；采�
 
 ## 2. 五分钟接入
 
-先把本项目发布到你的 Maven 仓库，并在业务项目中导入 BOM：
+从 Maven Central 导入 BOM：
 
 ```xml
 <dependencyManagement>
@@ -62,7 +65,7 @@ UniLog 负责应用侧“生成一致、可关联、可治理的日志”；采�
     <dependency>
       <groupId>dev.flyfish</groupId>
       <artifactId>unilog-bom</artifactId>
-      <version>2.0.0-SNAPSHOT</version>
+      <version>2.0.0</version>
       <type>pom</type>
       <scope>import</scope>
     </dependency>
@@ -216,7 +219,7 @@ Java 8 运行时单独验证：
 
 ## 6. 上线前必须完成
 
-1. 在 Maven 私服中发布并锁定 `dev.flyfish:unilog-bom` 版本，禁止业务项目直接漂移子模块版本。
+1. 从 Maven Central 导入并锁定 `dev.flyfish:unilog-bom:2.0.0`，禁止业务项目直接漂移子模块版本。
 2. 根据真实峰值计算总容量上限；容量上限小于 186 天日志量时，会提前删除旧文件。
 3. 容器生产必须配置集中日志平台的 186 天生命周期，不把容器节点磁盘当长期留存介质。
 4. 审计日志必须进入独立索引、独立权限和不可变归档；同步本地文件不等于不可抵赖。
@@ -256,6 +259,7 @@ Java 8 运行时单独验证：
 | [文件文档策略](docs/15-file-documentation-policy.md) | 各类文件注释与机器可读格式例外 |
 | [运行时安全边界](docs/16-runtime-security-boundaries.md) | 可信代理、MDC、审计、失败策略与非目标 |
 | [审计追溯接入](docs/17-audit-traceability-integration.md) | 强制字段、安全上下文、不可变存储与失败策略 |
+| [Maven Central 发布](docs/18-maven-central-release.md) | 发布模块、签名、验证、工作流与不可变版本门禁 |
 
 ## 9. 开源与贡献
 
@@ -265,7 +269,7 @@ UniLog 采用 [Apache License 2.0](LICENSE) 开源。欢迎通过 Issue 反馈�
 
 ## 10. 验证状态
 
-当前源码已完成 73 项离线结构与策略检查、包含 18 个模块和 54 项测试的 Maven 全量
+当前源码已完成 80 项离线结构与策略检查、包含 18 个模块和 54 项测试的 Maven 全量
 构建、真实 JDK 8 Legacy 构建，以及六套示例的 JDK 8/21 端到端 NDJSON 冒烟测试。
 CI/发布门禁可复现这些检查：
 

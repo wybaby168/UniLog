@@ -35,6 +35,7 @@ import { documents } from "@/lib/content";
 const mavenSnippet = `<dependency>
   <groupId>dev.flyfish</groupId>
   <artifactId>unilog-spring-boot3-starter-logback</artifactId>
+  <version>2.0.0</version>
 </dependency>`;
 
 const capabilities = [
@@ -93,6 +94,7 @@ const featuredDocuments = documents.filter((document) =>
     "04-integration-guide",
     "13-configuration-reference",
     "17-audit-traceability-integration",
+    "18-maven-central-release",
     "06-security-and-audit",
     "05-operations-and-retention",
     "09-troubleshooting",
@@ -111,9 +113,12 @@ export default function Home() {
         <div className="aurora aurora-two" aria-hidden="true" />
         <div className="shell hero-layout">
           <div className="hero-copy">
-            <a className="announcement" href="https://github.com/wybaby168/UniLog">
+            <a
+              className="announcement"
+              href="https://central.sonatype.com/artifact/dev.flyfish/unilog-bom/2.0.0"
+            >
               <span className="announcement-dot" />
-              UniLog 2.0 · Open source
+              UniLog 2.0.0 · Maven Central
               <ChevronRight size={15} aria-hidden="true" />
             </a>
             <p className="hero-kicker">ENTERPRISE LOGGING, FINALLY UNIFIED.</p>
@@ -502,13 +507,17 @@ export default function Home() {
                 <span className="code-key">&lt;artifactId&gt;</span>
                 unilog-spring-boot3-starter-logback
                 <span className="code-key">&lt;/artifactId&gt;</span>
+                {"\n  "}
+                <span className="code-key">&lt;version&gt;</span>
+                2.0.0
+                <span className="code-key">&lt;/version&gt;</span>
                 {"\n"}
                 <span className="code-muted">&lt;/dependency&gt;</span>
               </code>
             </pre>
             <div className="code-result">
               <Check size={15} />
-              Auto-configured · ECS JSON · Correlation ready
+              Maven Central 2.0.0 · Auto-configured · Correlation ready
             </div>
           </div>
         </div>

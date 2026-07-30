@@ -25,6 +25,7 @@ const sectionNames = {
   "15": "治理与参考",
   "16": "运维与安全",
   "17": "审计与追溯",
+  "18": "发布与版本",
 };
 
 function plainJavadoc(value = "") {

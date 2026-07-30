@@ -803,6 +803,26 @@
     "sourceUrl": "https://github.com/wybaby168/UniLog/blob/main/unilog-spring-boot2-autoconfigure/src/main/java/dev/flyfish/unilog/spring/boot2/UniLogProperties.java"
   },
   {
+    "name": "UniLogBoot2Log4j2Starter",
+    "kind": "class",
+    "packageName": "dev.flyfish.unilog.starter.boot2.log4j2",
+    "moduleName": "unilog-spring-boot2-starter-log4j2",
+    "description": "Build identity for the dependency-only Spring Boot 2 Log4j2 starter. Applications should depend on this module rather than instantiate this type.",
+    "signatures": [],
+    "sourcePath": "unilog-spring-boot2-starter-log4j2/src/main/java/dev/flyfish/unilog/starter/boot2/log4j2/UniLogBoot2Log4j2Starter.java",
+    "sourceUrl": "https://github.com/wybaby168/UniLog/blob/main/unilog-spring-boot2-starter-log4j2/src/main/java/dev/flyfish/unilog/starter/boot2/log4j2/UniLogBoot2Log4j2Starter.java"
+  },
+  {
+    "name": "UniLogBoot2LogbackStarter",
+    "kind": "class",
+    "packageName": "dev.flyfish.unilog.starter.boot2.logback",
+    "moduleName": "unilog-spring-boot2-starter-logback",
+    "description": "Build identity for the dependency-only Spring Boot 2 Logback starter. Applications should depend on this module rather than instantiate this type.",
+    "signatures": [],
+    "sourcePath": "unilog-spring-boot2-starter-logback/src/main/java/dev/flyfish/unilog/starter/boot2/logback/UniLogBoot2LogbackStarter.java",
+    "sourceUrl": "https://github.com/wybaby168/UniLog/blob/main/unilog-spring-boot2-starter-logback/src/main/java/dev/flyfish/unilog/starter/boot2/logback/UniLogBoot2LogbackStarter.java"
+  },
+  {
     "name": "UniLogAccessFilter",
     "kind": "class",
     "packageName": "dev.flyfish.unilog.spring.boot3",
@@ -884,5 +904,25 @@
     "signatures": [],
     "sourcePath": "unilog-spring-boot3-autoconfigure/src/main/java/dev/flyfish/unilog/spring/boot3/UniLogProperties.java",
     "sourceUrl": "https://github.com/wybaby168/UniLog/blob/main/unilog-spring-boot3-autoconfigure/src/main/java/dev/flyfish/unilog/spring/boot3/UniLogProperties.java"
+  },
+  {
+    "name": "UniLogBoot3Log4j2Starter",
+    "kind": "class",
+    "packageName": "dev.flyfish.unilog.starter.boot3.log4j2",
+    "moduleName": "unilog-spring-boot3-starter-log4j2",
+    "description": "Build identity for the dependency-only Spring Boot 3/4 Log4j2 starter. Applications should depend on this module rather than instantiate this type.",
+    "signatures": [],
+    "sourcePath": "unilog-spring-boot3-starter-log4j2/src/main/java/dev/flyfish/unilog/starter/boot3/log4j2/UniLogBoot3Log4j2Starter.java",
+    "sourceUrl": "https://github.com/wybaby168/UniLog/blob/main/unilog-spring-boot3-starter-log4j2/src/main/java/dev/flyfish/unilog/starter/boot3/log4j2/UniLogBoot3Log4j2Starter.java"
+  },
+  {
+    "name": "UniLogBoot3LogbackStarter",
+    "kind": "class",
+    "packageName": "dev.flyfish.unilog.starter.boot3.logback",
+    "moduleName": "unilog-spring-boot3-starter-logback",
+    "description": "Build identity for the dependency-only Spring Boot 3/4 Logback starter. Applications should depend on this module rather than instantiate this type.",
+    "signatures": [],
+    "sourcePath": "unilog-spring-boot3-starter-logback/src/main/java/dev/flyfish/unilog/starter/boot3/logback/UniLogBoot3LogbackStarter.java",
+    "sourceUrl": "https://github.com/wybaby168/UniLog/blob/main/unilog-spring-boot3-starter-logback/src/main/java/dev/flyfish/unilog/starter/boot3/logback/UniLogBoot3LogbackStarter.java"
   }
 ]
