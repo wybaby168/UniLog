@@ -182,6 +182,19 @@ public final class DefaultLogSanitizer implements LogSanitizer {
             truncated ? maxValueLength : Math.min(value.length(), maxValueLength)
         );
         int length = Math.min(value.length(), contentLimit);
+        /*
+         * String limits are expressed in UTF-16 code units for compatibility with the public
+         * configuration.  A supplementary Unicode code point (for example, an emoji) occupies
+         * two units, so a raw substring-style boundary can otherwise retain only the leading
+         * surrogate.  Keeping the pair intact prevents malformed JSON and replacement characters
+         * in downstream collectors while still enforcing the configured upper bound.
+         */
+        if (length > 0
+            && length < value.length()
+            && Character.isHighSurrogate(value.charAt(length - 1))
+            && Character.isLowSurrogate(value.charAt(length))) {
+            length--;
+        }
         for (int index = 0; index < length; index++) {
             char character = value.charAt(index);
             if (isUnsafeTextCharacter(character)) {
