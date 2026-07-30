@@ -11,6 +11,9 @@ package dev.flyfish.unilog.api;
 import dev.flyfish.unilog.internal.EcsEventTaxonomy;
 import dev.flyfish.unilog.internal.EventNames;
 
+import java.time.Instant;
+import java.util.UUID;
+
 /**
  * Immutable security or compliance audit fact.
  *
@@ -20,30 +23,39 @@ import dev.flyfish.unilog.internal.EventNames;
  */
 public final class AuditEvent {
     private final String eventId;
+    private final Instant occurredAt;
     private final String action;
     private final String category;
     private final String type;
     private final LogOutcome outcome;
     private final String actorType;
     private final String actorId;
+    private final String sourceAddress;
+    private final String sessionReference;
     private final String targetType;
     private final String targetId;
+    private final String description;
     private final String reason;
     private final String changeSummary;
     private final LogFields fields;
 
     private AuditEvent(Builder builder) {
-        this.eventId = optionalBounded("eventId", builder.eventId, 128);
+        this.eventId = builder.eventId == null
+            ? UUID.randomUUID().toString()
+            : requiredBounded("eventId", builder.eventId, 128);
+        this.occurredAt = builder.occurredAt == null ? Instant.now() : builder.occurredAt;
         this.action = EventNames.requireValid(builder.action);
         this.category = EcsEventTaxonomy.requireCategory(builder.category);
         this.type = EcsEventTaxonomy.requireType(builder.type);
-        this.outcome = builder.outcome == null ? LogOutcome.UNKNOWN : builder.outcome;
-        requirePair("actor", builder.actorType, builder.actorId);
+        this.outcome = requireOutcome(builder.outcome);
+        this.actorType = requiredBounded("actorType", builder.actorType, 64);
+        this.actorId = requiredBounded("actorId", builder.actorId, 256);
+        this.sourceAddress = optionalBounded("sourceAddress", builder.sourceAddress, 256);
+        this.sessionReference = AuditContext.validateSessionReference(builder.sessionReference);
         requirePair("target", builder.targetType, builder.targetId);
-        this.actorType = optionalBounded("actorType", builder.actorType, 64);
-        this.actorId = optionalBounded("actorId", builder.actorId, 256);
         this.targetType = optionalBounded("targetType", builder.targetType, 64);
         this.targetId = optionalBounded("targetId", builder.targetId, 256);
+        this.description = requiredBounded("description", builder.description, 2048);
         this.reason = optionalBounded("reason", builder.reason, 1024);
         this.changeSummary = optionalBounded("changeSummary", builder.changeSummary, 4096);
         this.fields = builder.fields == null ? LogFields.empty() : builder.fields;
@@ -60,10 +72,17 @@ public final class AuditEvent {
     }
 
     /**
-     * @return caller-supplied event identifier, or {@code null} when one should be generated
+     * @return stable caller-supplied or generated event identifier
      */
     public String getEventId() {
         return eventId;
+    }
+
+    /**
+     * @return immutable UTC event occurrence time
+     */
+    public Instant getOccurredAt() {
+        return occurredAt;
     }
 
     /**
@@ -95,17 +114,31 @@ public final class AuditEvent {
     }
 
     /**
-     * @return actor type, or {@code null}
+     * @return required actor type
      */
     public String getActorType() {
         return actorType;
     }
 
     /**
-     * @return actor identifier, or {@code null}
+     * @return required actor identifier
      */
     public String getActorId() {
         return actorId;
+    }
+
+    /**
+     * @return trusted direct or proxy-resolved source address, or {@code null}
+     */
+    public String getSourceAddress() {
+        return sourceAddress;
+    }
+
+    /**
+     * @return one-way pseudonymous session reference, or {@code null}
+     */
+    public String getSessionReference() {
+        return sessionReference;
     }
 
     /**
@@ -120,6 +153,13 @@ public final class AuditEvent {
      */
     public String getTargetId() {
         return targetId;
+    }
+
+    /**
+     * @return controlled human-readable operation description
+     */
+    public String getDescription() {
+        return description;
     }
 
     /**
@@ -153,11 +193,31 @@ public final class AuditEvent {
         if (isBlank(value)) {
             return null;
         }
+        return requiredBounded(name, value, maxLength);
+    }
+
+    private static String requiredBounded(String name, String value, int maxLength) {
+        if (isBlank(value)) {
+            throw new IllegalArgumentException(name + " must not be blank");
+        }
         String trimmed = value.trim();
         if (trimmed.length() > maxLength) {
             throw new IllegalArgumentException(name + " must not exceed " + maxLength + " characters");
         }
+        for (int index = 0; index < trimmed.length(); index++) {
+            char character = trimmed.charAt(index);
+            if (Character.isISOControl(character) || character == '\u2028' || character == '\u2029') {
+                throw new IllegalArgumentException(name + " must be a single line");
+            }
+        }
         return trimmed;
+    }
+
+    private static LogOutcome requireOutcome(LogOutcome value) {
+        if (value == null || value == LogOutcome.UNKNOWN) {
+            throw new IllegalArgumentException("outcome must be SUCCESS or FAILURE");
+        }
+        return value;
     }
 
     private static boolean isBlank(String value) {
@@ -167,14 +227,18 @@ public final class AuditEvent {
     /** Builder for one immutable {@link AuditEvent}. */
     public static final class Builder {
         private String eventId;
+        private Instant occurredAt;
         private final String action;
         private String category = "configuration";
         private String type = "change";
-        private LogOutcome outcome = LogOutcome.UNKNOWN;
+        private LogOutcome outcome;
         private String actorType;
         private String actorId;
+        private String sourceAddress;
+        private String sessionReference;
         private String targetType;
         private String targetId;
+        private String description;
         private String reason;
         private String changeSummary;
         private LogFields fields = LogFields.empty();
@@ -191,6 +255,17 @@ public final class AuditEvent {
          */
         public Builder eventId(String value) {
             this.eventId = value;
+            return this;
+        }
+
+        /**
+         * Supplies the original UTC occurrence time for delayed or replayed publication.
+         *
+         * @param value event occurrence time; {@code null} uses the build time
+         * @return this builder
+         */
+        public Builder occurredAt(Instant value) {
+            this.occurredAt = value;
             return this;
         }
 
@@ -219,11 +294,12 @@ public final class AuditEvent {
         /**
          * Supplies the operation outcome.
          *
-         * @param value operation outcome; {@code null} becomes {@link LogOutcome#UNKNOWN}
+         * @param value required operation outcome; must be {@link LogOutcome#SUCCESS} or
+         *              {@link LogOutcome#FAILURE}
          * @return this builder
          */
         public Builder outcome(LogOutcome value) {
-            this.outcome = value == null ? LogOutcome.UNKNOWN : value;
+            this.outcome = value;
             return this;
         }
 
@@ -241,6 +317,45 @@ public final class AuditEvent {
         }
 
         /**
+         * Applies a validated actor, source address, and pseudonymous session context.
+         *
+         * @param value audit context
+         * @return this builder
+         */
+        public Builder context(AuditContext value) {
+            if (value == null) {
+                throw new IllegalArgumentException("audit context must not be null");
+            }
+            this.actorType = value.getActorType();
+            this.actorId = value.getActorId();
+            this.sourceAddress = value.getSourceAddress();
+            this.sessionReference = value.getSessionReference();
+            return this;
+        }
+
+        /**
+         * Supplies the trusted direct or proxy-resolved source address.
+         *
+         * @param value source address
+         * @return this builder
+         */
+        public Builder sourceAddress(String value) {
+            this.sourceAddress = value;
+            return this;
+        }
+
+        /**
+         * Supplies a one-way pseudonymous session reference.
+         *
+         * @param value value created by {@link AuditContext#pseudonymizeSession(String)}
+         * @return this builder
+         */
+        public Builder sessionReference(String value) {
+            this.sessionReference = value;
+            return this;
+        }
+
+        /**
          * Identifies the resource affected by the action.
          *
          * @param targetType target classification, for example {@code role} or {@code document}
@@ -250,6 +365,17 @@ public final class AuditEvent {
         public Builder target(String targetType, String targetId) {
             this.targetType = targetType;
             this.targetId = targetId;
+            return this;
+        }
+
+        /**
+         * Supplies a controlled description of what the operation did.
+         *
+         * @param value non-sensitive operation description
+         * @return this builder
+         */
+        public Builder description(String value) {
+            this.description = value;
             return this;
         }
 

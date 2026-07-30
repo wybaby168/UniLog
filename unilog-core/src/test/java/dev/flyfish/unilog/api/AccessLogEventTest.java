@@ -18,6 +18,9 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 class AccessLogEventTest {
     @Test
     void createsAValidatedCompletionEvent() {
+        AuditContext context = AuditContext.builder("admin", "A-100")
+            .sessionId("high-entropy-session-value")
+            .build();
         AccessLogEvent event = AccessLogEvent.builder()
             .method("POST")
             .path("/orders/42")
@@ -27,6 +30,7 @@ class AccessLogEventTest {
             .requestId("request-12345678")
             .traceId("4bf92f3577b34da6a3ce929d0e0e4736")
             .spanId("00f067aa0ba902b7")
+            .auditContext(context)
             .requestFailed(false)
             .build();
 
@@ -34,6 +38,8 @@ class AccessLogEventTest {
         assertEquals("/orders/42", event.getPath());
         assertEquals(201, event.getStatus());
         assertEquals(1_500_000L, event.getDurationNanos());
+        assertEquals("A-100", event.getUserId());
+        assertEquals(context.getSessionReference(), event.getSessionReference());
         assertFalse(event.isRequestFailed());
     }
 

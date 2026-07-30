@@ -76,6 +76,8 @@ public final class AccessLogger implements AccessLogPublisher {
         fields.put("request.id", event.getRequestId());
         fields.put("trace.id", event.getTraceId());
         fields.put("span.id", event.getSpanId());
+        fields.put("user.id", event.getUserId());
+        fields.put("session.reference", event.getSessionReference());
         fields.put("user_agent.original", event.getUserAgent());
 
         try (MdcScope ignored = MdcScope.open(sanitizer.sanitizeSystemFields(fields))) {

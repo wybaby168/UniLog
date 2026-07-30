@@ -38,10 +38,21 @@ class MdcExportPolicyTest {
     void exportsDocumentedLabelsNamespace() {
         Map<String, Object> input = new LinkedHashMap<String, Object>();
         input.put("labels.channel", "web");
+        input.put("user.id", "U-100");
+        input.put("client.address", "203.0.113.10");
+        input.put("session.reference",
+            "sha256:8e32a43bfc7d222c07c8d93e5956ef18d2641cc8d1ba9c905d31dcec02b2e04f");
+        input.put("event.created", "2026-07-30T03:53:00Z");
+        input.put("audit.description", "User changed a permission");
 
         Map<String, String> selected = policy.select(input);
 
         assertEquals("web", selected.get("labels.channel"));
+        assertEquals("U-100", selected.get("user.id"));
+        assertEquals("203.0.113.10", selected.get("client.address"));
+        assertTrue(selected.containsKey("session.reference"));
+        assertEquals("2026-07-30T03:53:00Z", selected.get("event.created"));
+        assertEquals("User changed a permission", selected.get("audit.description"));
     }
 
     @Test

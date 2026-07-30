@@ -33,6 +33,8 @@ public final class AccessLogEvent {
     private final String requestId;
     private final String traceId;
     private final String spanId;
+    private final String userId;
+    private final String sessionReference;
     private final String userAgent;
     private final boolean requestFailed;
 
@@ -47,6 +49,10 @@ public final class AccessLogEvent {
         this.requestId = requireOptionalRequestId(builder.requestId);
         this.traceId = requireOptionalTraceId(builder.traceId);
         this.spanId = requireOptionalSpanId(builder.spanId);
+        this.userId = builder.auditContext == null ? null : builder.auditContext.getUserId();
+        this.sessionReference = builder.auditContext == null
+            ? null
+            : builder.auditContext.getSessionReference();
         this.userAgent = builder.userAgent;
         this.requestFailed = builder.requestFailed;
     }
@@ -131,6 +137,20 @@ public final class AccessLogEvent {
     }
 
     /**
+     * @return stable authenticated user identifier, or {@code null}
+     */
+    public String getUserId() {
+        return userId;
+    }
+
+    /**
+     * @return one-way pseudonymous session reference, or {@code null}
+     */
+    public String getSessionReference() {
+        return sessionReference;
+    }
+
+    /**
      * @return original user-agent header, or {@code null} when collection is disabled
      */
     public String getUserAgent() {
@@ -205,6 +225,7 @@ public final class AccessLogEvent {
         private String requestId;
         private String traceId;
         private String spanId;
+        private AuditContext auditContext;
         private String userAgent;
         private boolean requestFailed;
 
@@ -295,6 +316,19 @@ public final class AccessLogEvent {
          */
         public Builder spanId(String value) {
             this.spanId = value;
+            return this;
+        }
+
+        /**
+         * Adds validated authenticated user and pseudonymous session correlation fields.
+         *
+         * <p>The client address remains owned by the transport's trusted address resolver.</p>
+         *
+         * @param value validated audit context, or {@code null}
+         * @return this builder
+         */
+        public Builder auditContext(AuditContext value) {
+            this.auditContext = value;
             return this;
         }
 

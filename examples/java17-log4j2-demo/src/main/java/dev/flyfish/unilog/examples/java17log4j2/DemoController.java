@@ -61,6 +61,7 @@ class DemoController {
             .outcome(LogOutcome.SUCCESS)
             .actor("user", "demo-admin")
             .target("user", userId)
+            .description("Grant demo-reader role to the selected user")
             .reason("DEMO-CHANGE-001")
             .changeSummary("grant demo-reader role")
             .fields(LogFields.of("labels.role", "demo-reader"))

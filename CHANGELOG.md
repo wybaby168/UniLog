@@ -10,6 +10,9 @@
 - Added architecture, file-documentation, dependency-tree, schema, sensitive-data, and Java bytecode compatibility gates.
 - Added Java 8, Spring Boot 3.5, and Spring Boot 4.1 reference applications for both Logback and Log4j2.
 - Standardized operational templates, configuration prefix, resource paths, service names, and six-month retention examples.
+- Enforced traceable audit identity, occurrence time, actor, outcome, and controlled descriptions.
+- Added safe authenticated user, trusted client-address, and one-way session correlation context for application and access logs.
+- Added auto-configured append-only audit storage integration with immutable records and explicit failure propagation.
 
 ## 1.0.0 - 2026-07-29
 

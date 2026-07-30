@@ -24,7 +24,8 @@
 - 容器：只写 stdout，由 Filebeat/Fluent Bit 采集，集中平台执行 186 天生命周期。
 - 虚机/物理机：应用内滚动，禁止再用 logrotate 重命名同一活动文件。
 - 普通日志与访问日志：有界异步、队列满时阻塞，不静默丢弃。
-- 审计日志：同步、立即刷新、独立文件；强合规场景还必须进入不可变集中存储。
+- 审计日志：强制 actor/结果/描述，自动事件 ID 与发生时间，同步本地证据并可双写不可变存储。
+- 安全请求上下文：关联 request/trace、稳定用户 ID、可信来源 IP 和单向 session 引用。
 - 安全：控制字符中和、敏感键自动掩码、字段和值长度上限、禁止默认调用任意对象 `toString()`。
 - 治理：字段保留区、稳定事件名、错误码命名空间、Semgrep 规则、验收脚本、容量计算器。
 
@@ -155,6 +156,7 @@ auditLogger.log(
         .outcome(LogOutcome.SUCCESS)
         .actor("user", operatorId)
         .target("role", "finance-admin")
+        .description("Grant finance-admin role")
         .reason(ticketNo)
         .changeSummary("grant role finance-admin")
         .build()
@@ -249,6 +251,7 @@ Java 8 运行时单独验证：
 | [1.x → 2.x 迁移](docs/14-v1-to-v2-migration.md) | 坐标、包名、配置前缀和运维模板迁移 |
 | [文件文档策略](docs/15-file-documentation-policy.md) | 各类文件注释与机器可读格式例外 |
 | [运行时安全边界](docs/16-runtime-security-boundaries.md) | 可信代理、MDC、审计、失败策略与非目标 |
+| [审计追溯接入](docs/17-audit-traceability-integration.md) | 强制字段、安全上下文、不可变存储与失败策略 |
 
 ## 9. 开源与贡献
 
@@ -258,7 +261,7 @@ UniLog 采用 [Apache License 2.0](LICENSE) 开源。欢迎通过 Issue 反馈�
 
 ## 10. 验证状态
 
-当前源码已完成 71 项离线结构与策略检查、包含 16 个模块和 23 项测试的 Maven 全量
+当前源码已完成 73 项离线结构与策略检查、包含 18 个模块和 54 项测试的 Maven 全量
 构建、真实 JDK 8 Legacy 构建，以及六套示例的 JDK 8/21 端到端 NDJSON 冒烟测试。
 CI/发布门禁可复现这些检查：
 

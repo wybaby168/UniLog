@@ -16,18 +16,38 @@
           "properties": {
             "actor": {"properties": {"type": {"type": "keyword"}, "id": {"type": "keyword"}}},
             "target": {"properties": {"type": {"type": "keyword"}, "id": {"type": "keyword"}}},
+            "description": {"type": "keyword", "ignore_above": 2048},
             "reason": {"type": "keyword", "ignore_above": 1024},
-            "change_summary": {"type": "keyword", "ignore_above": 2048}
+            "change_summary": {"type": "keyword", "ignore_above": 4096}
+          }
+        },
+        "client": {
+          "properties": {
+            "address": {"type": "keyword", "ignore_above": 256}
           }
         },
         "event": {
           "properties": {
-            "duration": {"type": "long"}
+            "duration": {"type": "long"},
+            "id": {"type": "keyword", "ignore_above": 128},
+            "created": {"type": "date"},
+            "action": {"type": "keyword"},
+            "outcome": {"type": "keyword"}
           }
         },
         "http": {
           "properties": {
             "response": {"properties": {"status_code": {"type": "integer"}}}
+          }
+        },
+        "session": {
+          "properties": {
+            "reference": {"type": "keyword", "ignore_above": 71}
+          }
+        },
+        "user": {
+          "properties": {
+            "id": {"type": "keyword", "ignore_above": 256}
           }
         }
       },

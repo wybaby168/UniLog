@@ -28,15 +28,51 @@
     "event.action": {"type": "string", "pattern": "^[a-z0-9]+(?:\\.[a-z0-9]+)*$"},
     "event.outcome": {"type": "string", "enum": ["success", "failure", "unknown"]},
     "event.duration": {"type": ["integer", "string"], "pattern": "^[0-9]+$"},
+    "event.id": {"type": "string", "minLength": 1, "maxLength": 128},
+    "event.created": {"type": "string", "format": "date-time"},
     "http.response.status_code": {"type": ["integer", "string"], "pattern": "^[1-5][0-9]{2}$"},
+    "client.address": {"type": "string", "minLength": 1, "maxLength": 256},
     "request.id": {"type": "string", "minLength": 8, "maxLength": 128},
     "trace.id": {"type": "string"},
     "span.id": {"type": "string"},
+    "user.id": {"type": "string", "minLength": 1, "maxLength": 256},
+    "session.reference": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+    "audit.actor.type": {"type": "string", "minLength": 1, "maxLength": 64},
+    "audit.actor.id": {"type": "string", "minLength": 1, "maxLength": 256},
+    "audit.target.type": {"type": "string", "minLength": 1, "maxLength": 64},
+    "audit.target.id": {"type": "string", "minLength": 1, "maxLength": 256},
+    "audit.description": {"type": "string", "minLength": 1, "maxLength": 2048},
+    "audit.reason": {"type": "string", "maxLength": 1024},
+    "audit.change_summary": {"type": "string", "maxLength": 4096},
     "error.code": {"type": "string"},
     "error.type": {"type": "string"},
     "error.message": {"type": "string"},
     "error.stack_trace": {"type": ["string", "array"]},
     "unilog.schema_version": {"const": "1.0"}
   },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "event.dataset": {"pattern": "\\.audit$"}
+        },
+        "required": ["event.dataset"]
+      },
+      "then": {
+        "required": [
+          "event.id",
+          "event.created",
+          "event.action",
+          "event.outcome",
+          "audit.actor.type",
+          "audit.actor.id",
+          "audit.description"
+        ],
+        "properties": {
+          "event.outcome": {"enum": ["success", "failure"]}
+        }
+      }
+    }
+  ],
   "additionalProperties": true
 }

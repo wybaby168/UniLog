@@ -65,16 +65,32 @@ run_demo() {
   kill "$pid" 2>/dev/null || true
   wait "$pid" 2>/dev/null || true
   python3 - "$out" <<'PY'
-import json,sys
-p=sys.argv[1]; seen=0
+import json,re,sys
+p=sys.argv[1]; seen=0; audit_seen=0
 for n,line in enumerate(open(p,encoding='utf-8'),1):
     line=line.strip()
     if not line: continue
     try: obj=json.loads(line)
     except Exception as e: raise SystemExit(f'{p}:{n}: not JSON: {e}: {line[:200]}')
-    if obj.get('unilog.schema_version')=='1.0': seen+=1
+    if obj.get('unilog.schema_version')=='1.0':
+        seen+=1
+        if str(obj.get('event.dataset','')).endswith('.audit'):
+            required=(
+                'event.id','event.created','event.action','event.outcome',
+                'audit.actor.type','audit.actor.id','audit.description',
+            )
+            missing=[key for key in required if obj.get(key) in (None,'')]
+            if missing:
+                raise SystemExit(f'{p}:{n}: audit event missing {missing}')
+            if obj['event.outcome'] not in ('success','failure'):
+                raise SystemExit(f'{p}:{n}: invalid audit outcome {obj["event.outcome"]!r}')
+            session=obj.get('session.reference')
+            if session is not None and not re.fullmatch(r'sha256:[0-9a-f]{64}',str(session)):
+                raise SystemExit(f'{p}:{n}: unsafe session reference')
+            audit_seen+=1
 if not seen: raise SystemExit(f'{p}: no unified JSON events')
-print(f'OK {p} unified_events={seen}')
+if not audit_seen: raise SystemExit(f'{p}: no compliant audit event')
+print(f'OK {p} unified_events={seen} audit_events={audit_seen}')
 PY
 }
 

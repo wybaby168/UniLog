@@ -8,11 +8,24 @@
 
 package dev.flyfish.unilog.spring.boot3;
 
+import dev.flyfish.unilog.api.AppendOnlyAuditSink;
+import dev.flyfish.unilog.api.AccessLogEvent;
+import dev.flyfish.unilog.api.AuditContext;
+import dev.flyfish.unilog.api.AuditEvent;
 import dev.flyfish.unilog.api.AuditLogger;
+import dev.flyfish.unilog.api.AuditRecord;
+import dev.flyfish.unilog.api.LogOutcome;
 import dev.flyfish.unilog.api.StructuredLoggerFactory;
+import dev.flyfish.unilog.config.LoggingSettings;
+import dev.flyfish.unilog.http.UniLogHttpAttributes;
+import dev.flyfish.unilog.security.SecureRequestIdGenerator;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.autoconfigure.AutoConfigurations;
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;
+import org.springframework.mock.web.MockHttpServletRequest;
+import org.springframework.mock.web.MockHttpServletResponse;
+
+import java.util.concurrent.atomic.AtomicReference;
 
 import static org.assertj.core.api.Assertions.assertThat;
 /** Verifies that core UniLog beans and configuration properties are registered by auto-configuration. */
@@ -30,5 +43,56 @@ class UniLogAutoConfigurationTest {
                 assertThat(context.getBean(UniLogProperties.class)
                     .getSecurity().getMaxFieldCount()).isEqualTo(32);
             });
+    }
+
+    @Test
+    void connectsUserProvidedAppendOnlyAuditSink() {
+        AtomicReference<AuditRecord> captured = new AtomicReference<AuditRecord>();
+
+        runner.withBean(AppendOnlyAuditSink.class, () -> captured::set)
+            .run(context -> {
+                AuditLogger auditLogger = context.getBean(AuditLogger.class);
+                assertThat(auditLogger.isAppendOnlySinkConfigured()).isTrue();
+                auditLogger.log(AuditEvent.builder("authentication.failed")
+                    .category("authentication")
+                    .type("denied")
+                    .outcome(LogOutcome.FAILURE)
+                    .actor("user", "U-100")
+                    .description("Authentication failed")
+                    .build());
+
+                assertThat(captured.get()).isNotNull();
+                assertThat(captured.get().asMap())
+                    .containsEntry("event.action", "authentication.failed");
+            });
+    }
+
+    @Test
+    void carriesBoundAuditContextIntoCompletedAccessEvent() throws Exception {
+        AtomicReference<AccessLogEvent> captured = new AtomicReference<AccessLogEvent>();
+        UniLogAccessFilter filter = new UniLogAccessFilter(
+            captured::set,
+            (event, failure) -> {
+                throw failure;
+            },
+            new SecureRequestIdGenerator(),
+            (remote, forwarded, xForwardedFor) -> remote,
+            new LoggingSettings.AccessSettings()
+        );
+        AuditContext auditContext = AuditContext.builder("user", "U-100")
+            .sessionId("high-entropy-session-value")
+            .build();
+        MockHttpServletRequest request = new MockHttpServletRequest("GET", "/orders/42");
+        request.setRemoteAddr("203.0.113.10");
+        request.setAttribute(UniLogHttpAttributes.AUDIT_CONTEXT, auditContext);
+
+        filter.doFilter(request, new MockHttpServletResponse(), (incoming, outgoing) -> {
+        });
+
+        assertThat(captured.get()).isNotNull();
+        assertThat(captured.get().getClientAddress()).isEqualTo("203.0.113.10");
+        assertThat(captured.get().getUserId()).isEqualTo("U-100");
+        assertThat(captured.get().getSessionReference())
+            .isEqualTo(auditContext.getSessionReference());
     }
 }
