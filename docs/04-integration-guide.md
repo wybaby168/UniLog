@@ -20,25 +20,15 @@
 自动 HTTP access 日志仅适配 Spring MVC Servlet 栈。WebFlux、Spring Cloud Gateway、
 消息消费、批处理和定时任务可以使用统一业务与审计 API，但需要在各自处理边界显式记录事件。
 
-### 1.2 发布 UniLog 到 Maven 私服
+### 1.2 从 Maven Central 使用 UniLog
 
-UniLog 2.x 的正式 Maven 坐标统一为 `dev.flyfish`。平台团队应统一管理版本策略和
-Maven 私服地址；业务团队不应自行修改坐标或混用不同版本的 BOM 与 Starter。
+UniLog 2.x 已使用 `dev.flyfish` 正式坐标发布到 Maven Central。平台团队应统一管理
+版本策略；业务团队不应自行修改坐标或混用不同版本的 BOM 与 Starter。
 
-平台团队可先在本机验证并安装：
+Maven 默认可直接解析 Maven Central，无需增加仓库配置。受管网络可以将中央仓库代理到
+企业制品库，但应保持 `dev.flyfish` 坐标与原始签名不变。
 
-```bash
-./mvnw -B -ntp clean verify
-./mvnw -B -ntp install
-```
-
-发布到私服时，把仓库凭据放在 Maven `settings.xml` 或 CI Secret 中，不要写入 POM：
-
-```bash
-./mvnw -B -ntp -Prelease deploy
-```
-
-以下示例统一使用候选版本 `2.0.0-SNAPSHOT`；正式发布时替换为已发布的 2.x 版本。
+以下示例统一使用正式版本 `2.0.0`。
 
 ## 2. Maven 接入
 
@@ -52,7 +42,7 @@ Maven 私服地址；业务团队不应自行修改坐标或混用不同版本�
     <dependency>
       <groupId>dev.flyfish</groupId>
       <artifactId>unilog-bom</artifactId>
-      <version>2.0.0-SNAPSHOT</version>
+      <version>2.0.0</version>
       <type>pom</type>
       <scope>import</scope>
     </dependency>
@@ -124,7 +114,7 @@ Spring Boot 3/4 + Logback：
 
 ```groovy
 dependencies {
-    implementation platform("dev.flyfish:unilog-bom:2.0.0-SNAPSHOT")
+    implementation platform("dev.flyfish:unilog-bom:2.0.0")
     implementation "dev.flyfish:unilog-spring-boot3-starter-logback"
 }
 ```
@@ -137,7 +127,7 @@ configurations.configureEach {
 }
 
 dependencies {
-    implementation platform("dev.flyfish:unilog-bom:2.0.0-SNAPSHOT")
+    implementation platform("dev.flyfish:unilog-bom:2.0.0")
     implementation "dev.flyfish:unilog-spring-boot3-starter-log4j2"
 }
 ```

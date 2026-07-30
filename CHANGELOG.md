@@ -1,6 +1,6 @@
 # Changelog
 
-## 2.0.0 - Unreleased
+## 2.0.0 - 2026-07-30
 
 - Standardized all Maven coordinates under `dev.flyfish` and all Java packages under `dev.flyfish.unilog`.
 - Split the core, Logback, Log4j2, Spring Boot 2, and Spring Boot 3/4 adapter boundaries.

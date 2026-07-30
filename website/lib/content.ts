@@ -1,0 +1,71 @@
+import apiData from "@/content/api.generated.json";
+import docsData from "@/content/docs.generated.json";
+
+export type DocumentEntry = {
+  slug: string;
+  order: number;
+  title: string;
+  description: string;
+  section: string;
+  sourcePath: string;
+  sourceUrl: string;
+  markdown: string;
+};
+
+export type ApiEntry = {
+  name: string;
+  kind: "class" | "interface" | "enum" | "record";
+  packageName: string;
+  moduleName: string;
+  description: string;
+  signatures: string[];
+  sourcePath: string;
+  sourceUrl: string;
+};
+
+export const documents = docsData as DocumentEntry[];
+export const apiEntries = apiData as ApiEntry[];
+
+export function documentBySlug(slug: string) {
+  return documents.find((document) => document.slug === slug);
+}
+
+export function adjacentDocuments(slug: string) {
+  const index = documents.findIndex((document) => document.slug === slug);
+  return {
+    previous: index > 0 ? documents[index - 1] : undefined,
+    next: index >= 0 && index < documents.length - 1 ? documents[index + 1] : undefined,
+  };
+}
+
+export function documentGroups() {
+  return documents.reduce<Record<string, DocumentEntry[]>>((groups, document) => {
+    (groups[document.section] ??= []).push(document);
+    return groups;
+  }, {});
+}
+
+export type TocEntry = {
+  depth: number;
+  title: string;
+  id: string;
+};
+
+function slugify(value: string, index: number) {
+  const slug = value
+    .toLowerCase()
+    .replace(/<[^>]+>/g, "")
+    .replace(/[`*_~[\](){}:：，。！？、/\\]/g, "")
+    .replace(/\s+/g, "-")
+    .replace(/-+/g, "-")
+    .replace(/^-|-$/g, "");
+  return slug || `section-${index + 1}`;
+}
+
+export function documentToc(markdown: string): TocEntry[] {
+  return [...markdown.matchAll(/^(#{2,3})\s+(.+)$/gm)].map((match, index) => ({
+    depth: match[1].length,
+    title: match[2].replace(/[`*_~]/g, "").trim(),
+    id: slugify(match[2], index),
+  }));
+}

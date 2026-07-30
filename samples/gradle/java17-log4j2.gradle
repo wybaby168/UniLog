@@ -3,6 +3,6 @@ configurations.configureEach {
     exclude group: "org.springframework.boot", module: "spring-boot-starter-logging"
 }
 dependencies {
-    implementation platform("dev.flyfish:unilog-bom:2.0.0-SNAPSHOT")
+    implementation platform("dev.flyfish:unilog-bom:2.0.0")
     implementation "dev.flyfish:unilog-spring-boot3-starter-log4j2"
 }

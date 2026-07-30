@@ -7,7 +7,17 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SKIP_PARTS = {".git", "target", "__pycache__", ".idea", ".vscode"}
+SKIP_PARTS = {
+    ".git",
+    ".next",
+    ".wrangler",
+    "dist",
+    "node_modules",
+    "target",
+    "__pycache__",
+    ".idea",
+    ".vscode",
+}
 JAVA_TYPE = re.compile(
     r"^\s*(?:public\s+)?(?:final\s+|abstract\s+)?(?:class|interface|enum|@interface)\s+[A-Za-z_$]",
     re.MULTILINE,
@@ -48,6 +58,21 @@ def main() -> int:
     for path in files():
         relative = path.relative_to(ROOT)
         suffix = path.suffix.lower()
+        supported_suffixes = {
+            ".conf",
+            ".editorconfig",
+            ".gradle",
+            ".java",
+            ".properties",
+            ".py",
+            ".sh",
+            ".xml",
+            ".yaml",
+            ".yml",
+        }
+        supported_names = {"Jenkinsfile", ".gitignore", "mvnw", "mvnw.cmd"}
+        if suffix not in supported_suffixes and path.name not in supported_names:
+            continue
         text = path.read_text(encoding="utf-8", errors="strict")
         if suffix == ".java":
             checked += 1

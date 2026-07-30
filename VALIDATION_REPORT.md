@@ -1,7 +1,7 @@
-# UniLog 2.0.0-SNAPSHOT 验证报告
+# UniLog 2.0.0 验证报告
 
 生成日期：2026-07-30
-候选分支：`feature/unilog-v2-architecture`
+发布分支：`release/unilog-2.0.0`
 交付类型：UniLog 2.0 开源统一日志框架升级
 
 ## 1. 本环境已执行的门禁
@@ -11,7 +11,7 @@
 ```bash
 PYTHONPATH=/private/tmp/unilog-python-deps bash scripts/verify-distribution.sh
 JAVA_HOME=/Library/Java/JavaVirtualMachines/graalvm-21.jdk/Contents/Home \
-  ./mvnw -B -ntp clean verify
+  ./mvnw -B -ntp -Prelease clean verify
 JAVA_HOME=/Library/Java/JavaVirtualMachines/jdk-1.8.jdk/Contents/Home \
   bash scripts/build-legacy-java8.sh
 bash scripts/check-dependency-tree.sh
@@ -24,9 +24,9 @@ git diff --check
 最终结果：
 
 - 更新包 `SHA256SUMS`：**全部通过**，补丁、Git Bundle、源码包和说明文件均未损坏。
-- 架构规则检查：**83 个生产 Java 文件全部通过**。
-- 文件文档检查：**178 个可注释文件全部通过**。
-- 包结构、Maven 模块、XML、JSON、YAML、Schema、滚动策略、双后端配置和示例约束：**73 项通过，0 项失败**。
+- 架构规则检查：**91 个生产 Java 文件全部通过**。
+- 文件文档检查：**188 个可注释文件全部通过**。
+- 包结构、Maven 模块、XML、JSON、YAML、Schema、滚动策略、双后端配置和示例约束：**80 项通过，0 项失败**。
 - 3 条 NDJSON 样例全部通过 JSON Schema 校验。
 - 示例源码敏感日志扫描：**0 个问题**。
 - JDK 21 完整 Maven Reactor：**18/18 模块构建成功，54 个测试通过，0 失败，0 错误**。
@@ -34,6 +34,7 @@ git diff --check
 - 六套示例启动、HTTP 调用及 NDJSON 校验：**全部通过**。
 - `git diff --check`：通过，无尾随空格和补丁空白错误。
 - Logback、Log4j2 的 `local`、`console`、`file`、`both` 共 8 套配置均通过 XML 与关键语义检查。
+- Maven Central 发布配置：**11 个公开组件均生成源码包、Javadoc 包及 GPG 签名**，6 个示例和聚合模块明确排除。
 
 ## 2. Java 兼容性结果
 
@@ -121,7 +122,7 @@ git diff --check
 
 ## 7. 结论
 
-该候选分支已达到**命名空间统一、模块边界清晰、Java 8/17 字节码目标可验证、
+该发布分支已达到**命名空间统一、模块边界清晰、Java 8/17 字节码目标可验证、
 双日志后端配置一致、强制审计字段与安全请求上下文可执行、append-only 存储入口稳定、
-真实依赖构建与六套示例验证完整**的 PR 提交状态。滚动压力、集中采集和真实 WORM
+真实依赖构建、Central 签名产物与六套示例验证完整**的发布状态。滚动压力、集中采集和真实 WORM
 供应商适配仍应在实际部署环境中完成验收。

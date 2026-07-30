@@ -23,7 +23,15 @@ REQUIRED_MODULES = {
     "unilog-bom",
     "examples",
 }
-EXCLUDED_SCAN_DIRS = {".git", "target", "__pycache__"}
+EXCLUDED_SCAN_DIRS = {
+    ".git",
+    ".next",
+    ".wrangler",
+    "dist",
+    "node_modules",
+    "target",
+    "__pycache__",
+}
 
 class Checks:
     def __init__(self) -> None:
