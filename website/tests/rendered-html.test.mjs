@@ -86,6 +86,7 @@ test("keeps generated content wired to repository sources", async () => {
   const apiEntries = JSON.parse(apiData);
 
   assert.match(packageJson, /"sync:content": "node scripts\/sync-content\.mjs"/);
+  assert.match(packageJson, /"deploy:cloudflare": "node scripts\/deploy-cloudflare\.mjs"/);
   assert.doesNotMatch(packageJson, /react-loading-skeleton/);
   assert.match(layout, /https:\/\/uni-log\.flyfish\.group/);
   assert.doesNotMatch(layout, /Starter Project|codex-preview/);
