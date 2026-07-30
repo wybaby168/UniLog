@@ -20,7 +20,7 @@ request.id,keyword,all,no,internal,high,platform,Per-request correlation ID
 trace.id,keyword,all,no,internal,high,observability,Distributed trace ID
 span.id,keyword,all,no,internal,high,observability,Distributed span ID
 error.code,keyword,application,no,internal,medium,business,Stable company error code
-application.logging.schema_version,keyword,all,yes,internal,low,platform,Schema contract version
+unilog.schema_version,keyword,all,yes,internal,low,platform,Schema contract version
 event.id,keyword,audit,yes,internal,high,security,Unique audit event ID
 audit.actor.type,keyword,audit,yes,internal,low,security,Actor category
 audit.actor.id,keyword,audit,no,confidential,high,security,Actor identifier

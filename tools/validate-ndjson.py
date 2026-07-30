@@ -11,7 +11,7 @@ from typing import Any, Dict, Iterable, Optional
 REQUIRED = (
     "@timestamp", "log.level", "log.logger", "message", "service.name",
     "service.version", "service.environment", "service.node.name",
-    "event.dataset", "application.logging.schema_version",
+    "event.dataset", "unilog.schema_version",
 )
 
 
@@ -40,7 +40,7 @@ def validate_record(record: Any, source: str, schema: Optional[Dict[str, Any]]) 
     dataset = record.get("event.dataset")
     if isinstance(dataset, str) and not dataset.endswith((".application", ".access", ".audit")):
         errors.append(f"{source}: unsupported event.dataset {dataset!r}")
-    if record.get("application.logging.schema_version") != "1.0":
+    if record.get("unilog.schema_version") != "1.0":
         errors.append(f"{source}: schema version must be '1.0'")
 
     if schema is not None:

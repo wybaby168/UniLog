@@ -5,7 +5,7 @@
 ```text
 业务代码
   └─ SLF4J + StructuredLogger/AuditLogger
-        └─ unified-logging-core（Java 8 字节码）
+        └─ unilog-core（Java 8 字节码）
               ├─ Boot 2 自动配置（Java 8、javax.servlet）
               └─ Boot 3/4 自动配置（Java 17、jakarta.servlet）
                     ├─ Logback + ECS Encoder
@@ -35,7 +35,7 @@
 ## 4. 后端选择规则
 
 - 项目必须只有一个后端。
-- `company.logging.backend=auto` 时，框架检查 `logback-classic` 与 `log4j-core`。
+- `flyfish.unilog.backend=auto` 时，框架检查 `logback-classic` 与 `log4j-core`。
 - 同时存在或都不存在时启动失败，防止绑定顺序造成环境漂移。
 - 显式指定 `logback`/`log4j2` 时仍会校验对应核心类是否真实存在。
 - 业务模块不得直接依赖 `logback-classic`、`log4j-core` 或调用其 API；后端依赖只允许出现在应用装配层。

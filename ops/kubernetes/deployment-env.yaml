@@ -1,3 +1,4 @@
+# Demonstrates the environment variables required for container-first UniLog output.
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -15,15 +16,15 @@ spec:
           env:
             - name: SPRING_APPLICATION_NAME
               value: order-service
-            - name: COMPANY_LOGGING_MODE
+            - name: FLYFISH_UNILOG_MODE
               value: console
-            - name: COMPANY_LOGGING_ENVIRONMENT
+            - name: FLYFISH_UNILOG_ENVIRONMENT
               valueFrom:
                 fieldRef:
                   fieldPath: metadata.namespace
-            - name: COMPANY_LOGGING_SERVICE_VERSION
+            - name: FLYFISH_UNILOG_SERVICE_VERSION
               value: "1.0.0"
-            - name: COMPANY_LOGGING_NODE_NAME
+            - name: FLYFISH_UNILOG_NODE_NAME
               valueFrom:
                 fieldRef:
                   fieldPath: metadata.name

@@ -1,7 +1,7 @@
 # UniLog 完整配置参考
 
-本文列出 UniLog 1.0.0 的全部 Spring Boot 配置。属性前缀统一为
-`company.logging`，Spring Boot 2 与 Spring Boot 3/4 的含义一致。
+本文列出 UniLog 2.0 的 Spring Boot 配置。属性前缀统一为
+`flyfish.unilog`，Spring Boot 2 与 Spring Boot 3/4 的含义一致。
 
 ## 1. 配置优先级与回退
 
@@ -10,39 +10,39 @@ profile 配置和基础配置文件可以覆盖同名属性。环境变量使用
 例如：
 
 ```bash
-export COMPANY_LOGGING_MODE=console
-export COMPANY_LOGGING_ENVIRONMENT=prod
-export COMPANY_LOGGING_SERVICE_VERSION=2026.07.29
+export FLYFISH_UNILOG_MODE=console
+export FLYFISH_UNILOG_ENVIRONMENT=prod
+export FLYFISH_UNILOG_SERVICE_VERSION=2026.07.30
 ```
 
 以下属性有额外回退逻辑：
 
 | 属性 | 回退顺序 |
 |---|---|
-| `service-version` | `company.logging.service-version` → `info.app.version` → `unknown` |
-| `environment` | `company.logging.environment` → 首个激活 profile → `default` |
-| `node-name` | `company.logging.node-name` → `HOSTNAME` → `COMPUTERNAME` → `unknown-node` |
-| `root-level` | `company.logging.root-level` → `logging.level.root` → `INFO` |
+| `service-version` | `flyfish.unilog.service-version` → `info.app.version` → `unknown` |
+| `environment` | `flyfish.unilog.environment` → 首个激活 profile → `default` |
+| `node-name` | `flyfish.unilog.node-name` → `HOSTNAME` → `COMPUTERNAME` → `unknown-node` |
+| `root-level` | `flyfish.unilog.root-level` → `logging.level.root` → `INFO` |
 | `file.base-dir` | 显式值 → `./logs/<service-name>/<node-name>` |
 
 `spring.application.name` 用于 `service.name` 和默认文件目录。未配置时为
 `unknown-service`，生产环境不应接受这个回退值。
 
 如果业务应用已经显式设置 `logging.config`，UniLog 默认保留业务配置。只有
-`company.logging.force-config=true` 时，才会用内置模板覆盖它。
+`flyfish.unilog.force-config=true` 时，才会用内置模板覆盖它。
 
 ## 2. 基础配置
 
 | 配置项 | 类型 | 默认值 | 说明 |
 |---|---|---:|---|
-| `company.logging.mode` | 枚举 | `AUTO` | `LOCAL`、`CONSOLE`、`FILE`、`BOTH` 或 `AUTO` |
-| `company.logging.backend` | 枚举 | `AUTO` | `LOGBACK`、`LOG4J2` 或自动检测 |
-| `company.logging.environment` | 字符串 | 首个 profile | 写入 `service.environment` 的稳定环境名 |
-| `company.logging.service-version` | 字符串 | `unknown` | 部署版本，建议使用构建号或发布版本 |
-| `company.logging.node-name` | 字符串 | 主机名 | 实例标识，也是默认日志目录的一部分 |
-| `company.logging.root-level` | 字符串 | `INFO` | 根日志级别 |
-| `company.logging.retention-days` | 正整数 | `186` | 本地归档时间窗口，最大 `3650` |
-| `company.logging.force-config` | 布尔值 | `false` | 是否覆盖业务显式 `logging.config` |
+| `flyfish.unilog.mode` | 枚举 | `AUTO` | `LOCAL`、`CONSOLE`、`FILE`、`BOTH` 或 `AUTO` |
+| `flyfish.unilog.backend` | 枚举 | `AUTO` | `LOGBACK`、`LOG4J2` 或自动检测 |
+| `flyfish.unilog.environment` | 字符串 | 首个 profile | 写入 `service.environment` 的稳定环境名 |
+| `flyfish.unilog.service-version` | 字符串 | `unknown` | 部署版本，建议使用构建号或发布版本 |
+| `flyfish.unilog.node-name` | 字符串 | 主机名 | 实例标识，也是默认日志目录的一部分 |
+| `flyfish.unilog.root-level` | 字符串 | `INFO` | 根日志级别 |
+| `flyfish.unilog.retention-days` | 正整数 | `186` | 本地归档时间窗口，最大 `3650` |
+| `flyfish.unilog.force-config` | 布尔值 | `false` | 是否覆盖业务显式 `logging.config` |
 
 ### 2.1 输出模式
 
@@ -66,8 +66,8 @@ ASCII Banner；`LOCAL` 模式保留开发者可读的默认行为。
 因为 Starter 已经决定后端。显式配置主要用于诊断或平台约束：
 
 ```yaml
-company:
-  logging:
+flyfish:
+  unilog:
     backend: logback
 ```
 
@@ -81,13 +81,13 @@ company:
 
 | 配置项 | 默认值 | 说明 |
 |---|---:|---|
-| `company.logging.file.base-dir` | `./logs/<service>/<node>` | 当前文件与归档文件的共同根目录 |
-| `company.logging.file.application.max-file-size` | `100MB` | application 单个归档分片上限 |
-| `company.logging.file.application.total-size-cap` | `20GB` | application 归档总容量上限 |
-| `company.logging.file.access.max-file-size` | `200MB` | access 单个归档分片上限 |
-| `company.logging.file.access.total-size-cap` | `40GB` | access 归档总容量上限 |
-| `company.logging.file.audit.max-file-size` | `100MB` | audit 单个归档分片上限 |
-| `company.logging.file.audit.total-size-cap` | `20GB` | audit 归档总容量上限 |
+| `flyfish.unilog.file.base-dir` | `./logs/<service>/<node>` | 当前文件与归档文件的共同根目录 |
+| `flyfish.unilog.file.application.max-file-size` | `100MB` | application 单个归档分片上限 |
+| `flyfish.unilog.file.application.total-size-cap` | `20GB` | application 归档总容量上限 |
+| `flyfish.unilog.file.access.max-file-size` | `200MB` | access 单个归档分片上限 |
+| `flyfish.unilog.file.access.total-size-cap` | `40GB` | access 归档总容量上限 |
+| `flyfish.unilog.file.audit.max-file-size` | `100MB` | audit 单个归档分片上限 |
+| `flyfish.unilog.file.audit.total-size-cap` | `20GB` | audit 归档总容量上限 |
 
 `FILE` 或 `BOTH` 模式的目录结构：
 
@@ -121,8 +121,8 @@ python3 tools/capacity-calculator.py \
 
 | 配置项 | 类型 | 默认值 | 说明 |
 |---|---|---:|---|
-| `company.logging.async.application-queue-size` | 正整数 | `8192` | application 有界异步队列长度 |
-| `company.logging.async.access-queue-size` | 正整数 | `16384` | access 有界异步队列长度 |
+| `flyfish.unilog.async.application-queue-size` | 正整数 | `8192` | application 有界异步队列长度 |
+| `flyfish.unilog.async.access-queue-size` | 正整数 | `16384` | access 有界异步队列长度 |
 
 application 与 access 使用有界异步输出；队列满时阻塞生产线程，不静默丢弃。
 audit 保持同步和立即刷新，不使用异步队列。
@@ -134,19 +134,22 @@ audit 保持同步和立即刷新，不使用异步队列。
 
 | 配置项 | 类型 | 默认值 | 说明 |
 |---|---|---:|---|
-| `company.logging.access.enabled` | 布尔值 | `true` | 是否注册 Spring MVC 访问日志 Filter |
-| `company.logging.access.request-id-header` | 字符串 | `X-Request-ID` | 读取请求关联 ID 的请求头 |
-| `company.logging.access.response-request-id-header` | 布尔值 | `true` | 是否把 Request ID 写回响应头 |
-| `company.logging.access.trust-forwarded-headers` | 布尔值 | `false` | 是否信任反向代理转发头 |
-| `company.logging.access.include-user-agent` | 布尔值 | `false` | 是否记录 User-Agent |
-| `company.logging.access.filter-order` | 整数 | `-2147483548` | Servlet Filter 顺序 |
-| `company.logging.access.excluded-paths` | 字符串列表 | 见下方 | 不生成 access 事件的路径模式 |
+| `flyfish.unilog.access.enabled` | 布尔值 | `true` | 是否注册 Spring MVC 访问日志 Filter |
+| `flyfish.unilog.access.request-id-header` | 字符串 | `X-Request-ID` | 读取请求关联 ID 的请求头 |
+| `flyfish.unilog.access.response-request-id-header` | 布尔值 | `true` | 是否把 Request ID 写回响应头 |
+| `flyfish.unilog.access.trust-forwarded-headers` | 布尔值 | `false` | 是否信任反向代理转发头 |
+| `flyfish.unilog.access.trusted-proxy-cidrs` | 字符串列表 | 空 | 允许提供转发头的直连代理 IPv4/IPv6 CIDR |
+| `flyfish.unilog.access.max-forwarded-header-length` | 正整数 | `8192` | 单个 `Forwarded` 或 `X-Forwarded-For` 头最大字符数 |
+| `flyfish.unilog.access.max-forwarded-hops` | 正整数 | `32` | 转发链允许解析的最大地址数量 |
+| `flyfish.unilog.access.include-user-agent` | 布尔值 | `false` | 是否记录 User-Agent |
+| `flyfish.unilog.access.filter-order` | 整数 | `-2147483548` | Servlet Filter 顺序 |
+| `flyfish.unilog.access.excluded-paths` | 字符串列表 | 见下方 | 不生成 access 事件的路径模式 |
 
 默认排除路径：
 
 ```yaml
-company:
-  logging:
+flyfish:
+  unilog:
     access:
       excluded-paths:
         - /actuator/health
@@ -168,8 +171,8 @@ User-Agent 可能包含设备标识和隐私信息，除非有明确用途与数
 
 | 配置项 | 类型 | 默认值 | 说明 |
 |---|---|---:|---|
-| `company.logging.security.max-value-length` | 正整数 | `8192` | 单个扩展字段清洗后的最大字符数 |
-| `company.logging.security.max-field-count` | 正整数 | `64` | 单个事件允许的扩展字段数量 |
+| `flyfish.unilog.security.max-value-length` | 正整数 | `8192` | 单个扩展字段清洗后的最大字符数 |
+| `flyfish.unilog.security.max-field-count` | 正整数 | `64` | 单个事件允许的扩展字段数量 |
 
 UniLog 会中和 CR、LF 等控制字符，并根据敏感键片段自动掩码。安全限制是最后一道保护，
 不能替代业务侧的数据最小化。以下内容默认禁止进入日志：
@@ -188,8 +191,8 @@ spring:
   application:
     name: order-service
 
-company:
-  logging:
+flyfish:
+  unilog:
     mode: console
     backend: auto
     environment: ${DEPLOY_ENV:prod}
@@ -220,6 +223,11 @@ company:
       request-id-header: X-Request-ID
       response-request-id-header: true
       trust-forwarded-headers: false
+      trusted-proxy-cidrs:
+        - 10.0.0.0/8
+        - 2001:db8:1234::/48
+      max-forwarded-header-length: 8192
+      max-forwarded-hops: 32
       include-user-agent: false
       filter-order: -2147483548
       excluded-paths:

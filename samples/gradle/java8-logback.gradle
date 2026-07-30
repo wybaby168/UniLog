@@ -1,4 +1,5 @@
+// Demonstrates Java 8, Spring Boot 2.7, and Logback dependency wiring.
 dependencies {
-    implementation platform("com.company.platform:unified-logging-bom:1.0.0")
-    implementation "com.company.platform:unified-logging-spring-boot2-starter-logback"
+    implementation platform("dev.flyfish:unilog-bom:2.0.0-SNAPSHOT")
+    implementation "dev.flyfish:unilog-spring-boot2-starter-logback"
 }

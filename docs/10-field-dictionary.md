@@ -15,7 +15,7 @@
 
 业务 `LogFields` 禁止写入：
 
-`log.*`、`service.*`、`ecs.*`、`host.*`、`process.*`、`thread.*`、`agent.*`、`observer.*`、`cloud.*`、`container.*`、`orchestrator.*`、`event.*`、`error.*`、`trace.*`、`span.*`、`transaction.*`、`request.id`、`message`、`@timestamp`、`application.logging.*`。
+`log.*`、`service.*`、`ecs.*`、`host.*`、`process.*`、`thread.*`、`agent.*`、`observer.*`、`cloud.*`、`container.*`、`orchestrator.*`、`event.*`、`error.*`、`trace.*`、`span.*`、`transaction.*`、`request.id`、`message`、`@timestamp`、`unilog.*`。
 
 业务错误码由 `StructuredLogger.error` 写入 `error.code`。
 

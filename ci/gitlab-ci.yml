@@ -1,3 +1,4 @@
+# Runs the GitLab CI quality gates for Java 8, Java 17, and offline distribution policy.
 stages: [policy, build]
 
 variables:

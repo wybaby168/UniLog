@@ -1,5 +1,5 @@
 {
-  "index_patterns": ["logs-springboot-*"] ,
+  "index_patterns": ["logs-unilog-*"] ,
   "priority": 500,
   "template": {
     "settings": {

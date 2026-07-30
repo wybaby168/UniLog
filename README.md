@@ -1,4 +1,4 @@
-# UniLog
+# UniLog：Spring Boot 企业统一日志框架
 
 > 一次接入，统一应用日志、访问日志与审计日志。
 
@@ -13,7 +13,7 @@
 | Legacy | 8 | 2.7.18 | 支持 | 支持 | 仅用于存量系统治理与迁移过渡 |
 | Modern | 17+ | 3.5.16、4.1.0 | 支持 | 支持 | 新系统默认选择 |
 
-两条线共享 `unified-logging-core`：业务代码只依赖 SLF4J 和统一 API，不直接依赖 Logback、Log4j2，也不需要因升级 Java 改写日志调用。
+两条线共享 `unilog-core`：业务代码只依赖 SLF4J 和统一 API，不直接依赖 Logback、Log4j2，也不需要因升级 Java 改写日志调用。
 
 ## 1. 核心能力
 
@@ -55,9 +55,9 @@ UniLog 负责应用侧“生成一致、可关联、可治理的日志”；采�
 <dependencyManagement>
   <dependencies>
     <dependency>
-      <groupId>com.company.platform</groupId>
-      <artifactId>unified-logging-bom</artifactId>
-      <version>1.0.0</version>
+      <groupId>dev.flyfish</groupId>
+      <artifactId>unilog-bom</artifactId>
+      <version>2.0.0-SNAPSHOT</version>
       <type>pom</type>
       <scope>import</scope>
     </dependency>
@@ -69,8 +69,8 @@ UniLog 负责应用侧“生成一致、可关联、可治理的日志”；采�
 
 ```xml
 <dependency>
-  <groupId>com.company.platform</groupId>
-  <artifactId>unified-logging-spring-boot2-starter-logback</artifactId>
+  <groupId>dev.flyfish</groupId>
+  <artifactId>unilog-spring-boot2-starter-logback</artifactId>
 </dependency>
 ```
 
@@ -80,8 +80,8 @@ UniLog 负责应用侧“生成一致、可关联、可治理的日志”；采�
 
 ```xml
 <dependency>
-  <groupId>com.company.platform</groupId>
-  <artifactId>unified-logging-spring-boot2-starter-log4j2</artifactId>
+  <groupId>dev.flyfish</groupId>
+  <artifactId>unilog-spring-boot2-starter-log4j2</artifactId>
 </dependency>
 ```
 
@@ -89,8 +89,8 @@ UniLog 负责应用侧“生成一致、可关联、可治理的日志”；采�
 
 ```xml
 <dependency>
-  <groupId>com.company.platform</groupId>
-  <artifactId>unified-logging-spring-boot3-starter-logback</artifactId>
+  <groupId>dev.flyfish</groupId>
+  <artifactId>unilog-spring-boot3-starter-logback</artifactId>
 </dependency>
 ```
 
@@ -98,8 +98,8 @@ UniLog 负责应用侧“生成一致、可关联、可治理的日志”；采�
 
 ```xml
 <dependency>
-  <groupId>com.company.platform</groupId>
-  <artifactId>unified-logging-spring-boot3-starter-log4j2</artifactId>
+  <groupId>dev.flyfish</groupId>
+  <artifactId>unilog-spring-boot3-starter-log4j2</artifactId>
 </dependency>
 ```
 
@@ -110,9 +110,9 @@ spring:
   application:
     name: order-service
 
-company:
-  logging:
-    mode: console       # local | console | file | both
+flyfish:
+  unilog:
+    mode: console       # local | console | file | both | auto
     environment: prod
     retention-days: 186
 ```
@@ -174,24 +174,29 @@ auditLogger.log(
 ## 4. 包结构
 
 ```text
-unified-logging-core/                         Java 8 字节码；统一 API、脱敏与配置模板
-unified-logging-spring-boot2-autoconfigure/  javax.servlet；Boot 2.7
-unified-logging-spring-boot3-autoconfigure/  jakarta.servlet；Boot 3/4
-unified-logging-*-starter-logback/           Logback 一键依赖
-unified-logging-*-starter-log4j2/            Log4j2 一键依赖
-examples/                                    六套完整示例
-ops/                                         Filebeat、Fluent Bit、ILM/ISM、K8s、systemd
-policies/                                    Semgrep、Maven Enforcer 治理模板
-tools/                                       JSON 验证、敏感日志扫描、容量计算
-scripts/                                     全量构建与示例启动脚本
-docs/                                        架构、规范、迁移、运维与推广手册
+unilog-core/                         Java 8 字节码；统一 API、上下文、安全与领域策略
+unilog-logback-support/               Java 8 字节码；受控 MDC 的 ECS Logback 编码器
+unilog-log4j2-support/                 Java 8 字节码；受控 MDC 的 ECS Log4j2 序列化器
+unilog-spring-boot2-autoconfigure/     javax.servlet；Spring Boot 2.7
+unilog-spring-boot3-autoconfigure/     jakarta.servlet；Spring Boot 3/4
+unilog-*-starter-logback/              Logback 一键依赖
+unilog-*-starter-log4j2/               Log4j2 一键依赖
+examples/                               六套完整示例
+ops/                                    Filebeat、Fluent Bit、ILM/ISM、K8s、systemd
+policies/                               Semgrep、Maven Enforcer 治理模板
+tools/                                  架构、文档、Schema、安全与兼容性检查
+scripts/                                全量构建与示例启动脚本
+docs/                                   架构、规范、迁移、运维与推广手册
 ```
+
+业务服务应优先只导入 `dev.flyfish.unilog.api`。`bootstrap`、`context`、`http`、`security`、`spring.*`、`logback` 与 `log4j2` 包属于框架扩展或适配层；除明确扩展点外，不建议在业务代码中直接依赖。Java 源码禁止内联完全限定类名，统一使用显式 `import`；日志 XML 中的实现类名是框架插件实例化语法，不适用 Java 导入规则。
 
 ## 5. 构建和验证
 
 ```bash
+bash scripts/verify-distribution.sh
 ./mvnw -B -ntp clean verify
-python3 tools/validate-package.py .
+bash scripts/check-dependency-tree.sh
 bash scripts/smoke-examples.sh
 ```
 
@@ -205,7 +210,7 @@ Java 8 运行时单独验证：
 
 ## 6. 上线前必须完成
 
-1. 将示例坐标 `com.company.platform` 替换为你的组织坐标，并配置 Maven 发布仓库。
+1. 在 Maven 私服中发布并锁定 `dev.flyfish:unilog-bom` 版本，禁止业务项目直接漂移子模块版本。
 2. 根据真实峰值计算总容量上限；容量上限小于 186 天日志量时，会提前删除旧文件。
 3. 容器生产必须配置集中日志平台的 186 天生命周期，不把容器节点磁盘当长期留存介质。
 4. 审计日志必须进入独立索引、独立权限和不可变归档；同步本地文件不等于不可抵赖。
@@ -217,7 +222,7 @@ Java 8 运行时单独验证：
 ## 7. 自动能力与范围边界
 
 - 自动 HTTP access 日志适配 Spring MVC Servlet 栈：Boot 2 使用 `javax.servlet`，Boot 3/4 使用 `jakarta.servlet`。
-- WebFlux、网关自定义 Netty 管线、消息消费、批处理和定时任务仍可直接使用 `unified-logging-core`，但不会自动生成 Servlet access 事件；应在各自处理边界显式记录完成事件。
+- WebFlux、网关自定义 Netty 管线、消息消费、批处理和定时任务仍可直接使用 `unilog-core`，但不会自动生成 Servlet access 事件；应在各自处理边界显式记录完成事件。
 - 框架不记录请求体、响应体、SQL 参数、完整查询串或认证凭据；确有审计需求时，应先完成字段级数据分级、脱敏和审批。
 - 本地文件的 `totalSizeCap` 优先保护磁盘。当容量不足以容纳 186 天数据时，旧文件会早于 186 天删除；严格留存必须由 Elasticsearch/OpenSearch 生命周期和归档存储共同保证。
 - `mvnw`/`mvnw.cmd` 是安全启动器，调用已安装且受信任的 Maven，不会自动下载 Maven Wrapper 二进制。CI 或开发机需预装 Maven 3.8.6+。
@@ -240,6 +245,10 @@ Java 8 运行时单独验证：
 | [字段字典](docs/10-field-dictionary.md) | 公司字段注册和 ECS 映射 |
 | [推广治理](docs/11-company-rollout-governance.md) | 试点、版本治理、门禁与责任分工 |
 | [验收清单](docs/12-acceptance-checklist.md) | 发布前技术、运行与合规验收 |
+| [代码架构与约定](docs/13-code-architecture-and-conventions.md) | 包边界、设计模式、API 与代码门禁 |
+| [1.x → 2.x 迁移](docs/14-v1-to-v2-migration.md) | 坐标、包名、配置前缀和运维模板迁移 |
+| [文件文档策略](docs/15-file-documentation-policy.md) | 各类文件注释与机器可读格式例外 |
+| [运行时安全边界](docs/16-runtime-security-boundaries.md) | 可信代理、MDC、审计、失败策略与非目标 |
 
 ## 9. 开源与贡献
 

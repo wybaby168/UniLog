@@ -1,6 +1,0 @@
-org.springframework.boot.env.EnvironmentPostProcessor=\
-com.company.platform.logging.boot2.UnifiedLoggingEnvironmentPostProcessor
-
-org.springframework.boot.autoconfigure.EnableAutoConfiguration=\
-com.company.platform.logging.boot2.UnifiedLoggingAutoConfiguration,\
-com.company.platform.logging.boot2.UnifiedLoggingHttpAutoConfiguration

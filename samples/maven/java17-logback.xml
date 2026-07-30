@@ -1,5 +1,5 @@
-<!-- Spring Boot 3 or 4 application; import unified-logging-bom, then add: -->
+<!-- Spring Boot 3 or 4 application; import unilog-bom, then add: -->
 <dependency>
-  <groupId>com.company.platform</groupId>
-  <artifactId>unified-logging-spring-boot3-starter-logback</artifactId>
+  <groupId>dev.flyfish</groupId>
+  <artifactId>unilog-spring-boot3-starter-logback</artifactId>
 </dependency>

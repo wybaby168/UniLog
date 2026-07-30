@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Verifies Java 17+ adapters, starters, and Spring Boot 3/4 executable examples.
 set -euo pipefail
 ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 cd "$ROOT"
