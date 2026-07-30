@@ -97,6 +97,8 @@ test("keeps generated content wired to repository sources", async () => {
   assert.match(packageJson, /"deploy:cloudflare": "node scripts\/deploy-cloudflare\.mjs"/);
   assert.doesNotMatch(packageJson, /react-loading-skeleton/);
   assert.match(layout, /https:\/\/uni-log\.flyfish\.group/);
+  assert.match(layout, /PointerGlow/);
+  assert.match(layout, /favicon\.svg/);
   assert.doesNotMatch(layout, /Starter Project|codex-preview/);
   assert.match(page, /HomePage/);
   assert.ok(documents.every((entry) => entry.sourceUrl.includes("github.com/wybaby168/UniLog")));

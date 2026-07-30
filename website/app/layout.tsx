@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { PointerGlow } from "./components/PointerGlow";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -21,6 +22,7 @@ export const metadata: Metadata = {
   ],
   authors: [{ name: "Flyfish Open Source Studio" }],
   alternates: { canonical: "/" },
+  icons: { icon: "/favicon.svg" },
   openGraph: {
     type: "website",
     locale: "zh_CN",
@@ -52,7 +54,10 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="zh-CN">
-      <body>{children}</body>
+      <body>
+        <PointerGlow />
+        {children}
+      </body>
     </html>
   );
 }

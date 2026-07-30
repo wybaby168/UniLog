@@ -4,12 +4,12 @@
   --ink: #f7f7fb;
   --muted: #9a9aae;
   --muted-bright: #c8c8d6;
-  --canvas: #08080d;
-  --canvas-soft: #0d0d14;
-  --surface: rgba(18, 18, 29, 0.78);
-  --surface-solid: #12121d;
-  --line: rgba(255, 255, 255, 0.09);
-  --line-bright: rgba(255, 255, 255, 0.16);
+  --canvas: #0b0d16;
+  --canvas-soft: #111420;
+  --surface: rgba(22, 24, 39, 0.82);
+  --surface-solid: #171927;
+  --line: rgba(218, 223, 255, 0.11);
+  --line-bright: rgba(225, 229, 255, 0.19);
   --violet: #9c7cff;
   --violet-bright: #bca8ff;
   --cyan: #5de4ff;
@@ -36,7 +36,8 @@ body {
   min-width: 320px;
   margin: 0;
   background:
-    radial-gradient(circle at 50% -30%, rgba(123, 90, 255, 0.12), transparent 38%),
+    radial-gradient(circle at 12% 4%, rgba(65, 181, 222, 0.08), transparent 28%),
+    radial-gradient(circle at 72% -18%, rgba(123, 90, 255, 0.18), transparent 42%),
     var(--canvas);
   color: var(--ink);
   font-family:
@@ -46,6 +47,104 @@ body {
   line-height: 1.6;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
+}
+
+.pointer-aurora {
+  position: fixed;
+  z-index: 90;
+  top: 0;
+  left: 0;
+  width: 560px;
+  height: 560px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, rgba(150, 122, 255, 0.15) 0, rgba(93, 228, 255, 0.075) 24%, transparent 68%);
+  filter: blur(10px);
+  mix-blend-mode: screen;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 260ms ease;
+  will-change: transform;
+}
+
+.pointer-aurora[data-visible] {
+  opacity: 0.72;
+}
+
+.terminal-card,
+.capability-card,
+.pipeline,
+.matrix-card,
+.code-card,
+.doc-card,
+.cta-panel,
+.docs-index-card,
+.docs-contribute-card,
+.api-card,
+.markdown-body .code-block,
+.markdown-body .mermaid-block {
+  position: relative;
+  isolation: isolate;
+}
+
+.terminal-card::before,
+.capability-card::before,
+.pipeline::before,
+.matrix-card::before,
+.code-card::before,
+.doc-card::before,
+.cta-panel::before,
+.docs-index-card::before,
+.docs-contribute-card::before,
+.api-card::before,
+.markdown-body .code-block::before,
+.markdown-body .mermaid-block::before {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  border-radius: inherit;
+  background:
+    radial-gradient(
+      330px circle at var(--card-x, 50%) var(--card-y, 50%),
+      rgba(153, 129, 255, 0.16),
+      rgba(91, 220, 255, 0.055) 34%,
+      transparent 68%
+    );
+  content: "";
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 220ms ease;
+}
+
+.terminal-card[data-pointer-lit]::before,
+.capability-card[data-pointer-lit]::before,
+.pipeline[data-pointer-lit]::before,
+.matrix-card[data-pointer-lit]::before,
+.code-card[data-pointer-lit]::before,
+.doc-card[data-pointer-lit]::before,
+.cta-panel[data-pointer-lit]::before,
+.docs-index-card[data-pointer-lit]::before,
+.docs-contribute-card[data-pointer-lit]::before,
+.api-card[data-pointer-lit]::before,
+.markdown-body .code-block[data-pointer-lit]::before,
+.markdown-body .mermaid-block[data-pointer-lit]::before {
+  opacity: 1;
+}
+
+.terminal-card > *,
+.capability-card > *,
+.pipeline > *,
+.matrix-card > *,
+.code-card > *,
+.doc-card > *,
+.cta-panel > *,
+.docs-index-card > *,
+.docs-contribute-card > *,
+.api-card > *,
+.markdown-body .code-block > *,
+.markdown-body .mermaid-block > * {
+  position: relative;
+  z-index: 1;
 }
 
 ::selection {
@@ -94,7 +193,7 @@ input:focus-visible {
   right: 0;
   left: 0;
   border-bottom: 1px solid rgba(255, 255, 255, 0.055);
-  background: rgba(8, 8, 13, 0.76);
+  background: rgba(11, 13, 22, 0.78);
   box-shadow: 0 12px 38px rgba(0, 0, 0, 0.13);
   backdrop-filter: blur(22px) saturate(145%);
 }
@@ -299,8 +398,8 @@ input:focus-visible {
   padding: 164px 0 60px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.06);
   background:
-    linear-gradient(180deg, rgba(8, 8, 13, 0) 70%, rgba(12, 12, 19, 0.86)),
-    radial-gradient(circle at 76% 30%, rgba(92, 69, 204, 0.17), transparent 28%);
+    linear-gradient(180deg, rgba(11, 13, 22, 0) 68%, rgba(17, 20, 32, 0.9)),
+    radial-gradient(circle at 76% 30%, rgba(105, 79, 222, 0.23), transparent 31%);
 }
 
 .hero-grid,
@@ -872,7 +971,7 @@ input:focus-visible {
   overflow: hidden;
   background:
     linear-gradient(180deg, rgba(255, 255, 255, 0.012), transparent),
-    #0a0a10;
+    #0d101a;
 }
 
 .pipeline {
@@ -1171,7 +1270,7 @@ input:focus-visible {
 .compatibility-section {
   background:
     radial-gradient(circle at 80% 44%, rgba(117, 91, 220, 0.08), transparent 30%),
-    #0a0a10;
+    #0d101a;
 }
 
 .compatibility-layout,
@@ -1397,7 +1496,7 @@ input:focus-visible {
 }
 
 .docs-section {
-  background: #0a0a10;
+  background: #0d101a;
 }
 
 .docs-grid {
@@ -1529,7 +1628,7 @@ input:focus-visible {
 .site-footer {
   padding: 80px 0 30px;
   border-top: 1px solid var(--line);
-  background: #08080d;
+  background: #0a0c14;
 }
 
 .footer-grid {
@@ -1610,7 +1709,7 @@ input:focus-visible {
   border-bottom: 1px solid var(--line);
   background:
     radial-gradient(circle at 70% 32%, rgba(119, 83, 232, 0.14), transparent 30%),
-    #0a0a10;
+    #0d101a;
 }
 
 .inner-hero::after {
@@ -1952,8 +2051,9 @@ input:focus-visible {
   align-items: center;
   gap: 7px;
   margin-bottom: 25px;
-  color: #848496;
-  font-size: 11px;
+  color: #aaa9ba;
+  font-size: 13px;
+  line-height: 1.5;
 }
 
 .sidebar-back:hover {
@@ -1968,31 +2068,33 @@ input:focus-visible {
 
 .sidebar-group > span {
   margin-bottom: 6px;
-  color: #555567;
+  color: #77778b;
   font-family: ui-monospace, "SFMono-Regular", Consolas, monospace;
-  font-size: 8px;
+  font-size: 10px;
   letter-spacing: 0.1em;
   text-transform: uppercase;
 }
 
 .sidebar-group a {
   overflow: hidden;
-  padding: 6px 9px;
+  padding: 7px 10px;
   border-radius: 7px;
-  color: #777789;
-  font-size: 10px;
-  line-height: 1.45;
+  color: #a09faf;
+  font-size: 12px;
+  line-height: 1.55;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .sidebar-group a:hover {
-  color: #bbb9c6;
+  background: rgba(255, 255, 255, 0.028);
+  color: #e2e0e9;
 }
 
 .sidebar-group a.active {
-  background: rgba(156, 124, 255, 0.08);
-  color: var(--violet-bright);
+  background: rgba(156, 124, 255, 0.12);
+  color: #d1c5ff;
+  font-weight: 620;
 }
 
 .document-main {
@@ -2443,27 +2545,27 @@ input:focus-visible {
   align-items: center;
   gap: 7px;
   margin-bottom: 14px;
-  color: #8a8898;
-  font-size: 10px;
+  color: #aaa8b8;
+  font-size: 12px;
   font-weight: 600;
 }
 
 .toc-sidebar nav {
   display: grid;
-  gap: 3px;
-  padding-left: 11px;
+  gap: 5px;
+  padding-left: 13px;
   border-left: 1px solid var(--line);
 }
 
 .toc-sidebar nav a {
-  padding: 4px 0;
-  color: #626274;
-  font-size: 9px;
-  line-height: 1.4;
+  padding: 5px 0;
+  color: #8c8b9c;
+  font-size: 11px;
+  line-height: 1.5;
 }
 
 .toc-sidebar nav a:hover {
-  color: #aaa7b6;
+  color: #d5d2de;
 }
 
 .toc-sidebar nav a.toc-child {
@@ -2474,8 +2576,8 @@ input:focus-visible {
   display: flex;
   align-items: center;
   gap: 7px;
-  color: #5f5f70;
-  font-size: 9px;
+  color: #858495;
+  font-size: 11px;
 }
 
 .api-hero {
@@ -2736,6 +2838,26 @@ input:focus-visible {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+:is(
+  .terminal-card,
+  .capability-card,
+  .pipeline,
+  .matrix-card,
+  .code-card,
+  .doc-card,
+  .cta-panel,
+  .docs-index-card,
+  .docs-contribute-card,
+  .api-card,
+  .code-block,
+  .mermaid-block
+)[data-pointer-lit] {
+  border-color: rgba(184, 169, 255, 0.34);
+  box-shadow:
+    0 24px 72px rgba(31, 24, 73, 0.34),
+    inset 0 1px 0 rgba(255, 255, 255, 0.09);
 }
 
 [data-reveal] {
