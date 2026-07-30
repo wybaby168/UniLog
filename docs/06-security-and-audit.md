@@ -23,18 +23,23 @@
 ## 4. 审计事件最小字段
 
 - `event.id`
+- `event.created`
 - `event.action`
 - `event.category`
 - `event.outcome`
-- `user.id`
 - `audit.actor.type`
-- `audit.target.type`
-- `audit.target.id`
-- `audit.reason`
-- `audit.change_summary`
+- `audit.actor.id`
+- `audit.description`
+- `user.id`（已认证普通用户或管理员）
+- `client.address`（有网络来源时）
+- `session.reference`（已有 session 时，只允许单向引用）
+- `audit.target.type` / `audit.target.id`（存在目标资源时成对填写）
+- `audit.reason` / `audit.change_summary`（适用时）
 - `request.id` / `trace.id`（有请求上下文时）
 
-`change_summary` 是受控摘要，不是完整 before/after JSON。高敏变更详情存入受控业务审计库，日志仅记录引用 ID。
+`AuditEvent` 在构建时强制校验 actor、成功/失败结果和描述，并自动生成事件 ID 与发生时间。
+`change_summary` 是受控摘要，不是完整 before/after JSON。高敏变更详情存入受控业务审计库，
+日志仅记录引用 ID。
 
 ## 5. 审计可靠性边界
 
@@ -45,7 +50,10 @@
 - 文件未被离线篡改；
 - 主机损坏后仍可恢复。
 
-因此正式审计链路必须：独立索引、最小权限、传输加密、不可变归档、时间同步、访问审计和定期完整性验证。对强监管场景可在集中平台增加对象锁/WORM 与哈希清单。
+因此正式审计链路必须：独立索引、最小权限、传输加密、不可变归档、时间同步、访问审计和定期完整性验证。
+应用可实现 `AppendOnlyAuditSink`，把不可修改的 `AuditRecord` 同步送入对象锁/WORM/账本。
+适配器失败会向调用方传播，便于关键操作 fail-closed 或进入显式恢复流程。完整接入见
+[审计追溯与不可变存储接入](17-audit-traceability-integration.md)。
 
 ## 6. 权限
 

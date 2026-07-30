@@ -26,3 +26,13 @@
 ## 4. 字段变更流程
 
 提交字段名、类型、示例、数据分类、基数、产生速率、保留期和负责人。平台先更新注册表、schema、采集转换和索引模板，再允许业务发布。
+
+## 5. 审计关联字段
+
+- `event.id`：审计事件幂等键，贯穿本地日志与不可变存储；
+- `event.created`：事件原始发生时间；`@timestamp` 仍可能表示日志后端发布时间；
+- `audit.actor.type` / `audit.actor.id`：强制操作者分类和稳定非秘密标识；
+- `audit.description`：强制、单行、限长且不含敏感原文的操作描述；
+- `user.id`：已认证普通用户或管理员的稳定非敏感标识；
+- `client.address`：经过可信代理策略解析的来源地址；
+- `session.reference`：`sha256:<64 hex>` 形式的单向 session 关联引用。

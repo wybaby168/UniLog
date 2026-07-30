@@ -324,8 +324,9 @@ try {
 
 ## 6. 记录审计事件
 
-`AuditLogger` 是独立、同步并立即刷新的审计通道。它适用于权限变更、关键配置变更、
-敏感数据访问、资金操作等需要回答“谁在何时对什么做了什么、结果如何”的事件。
+`AuditLogger` 是独立、同步并立即刷新的审计通道。它适用于登录失败、异常操作、权限变更、
+重要数据修改、敏感数据访问和资金操作等需要回答“谁在何时从哪里对什么做了什么、结果如何”
+的事件。actor、成功/失败结果和受控描述是强制字段；事件 ID 与发生时间默认自动生成。
 
 ```java
 import dev.flyfish.unilog.api.AuditEvent;
@@ -339,15 +340,22 @@ auditLogger.log(
         .outcome(LogOutcome.SUCCESS)
         .actor("user", operatorId)
         .target("role", "finance-admin")
+        .description("Grant finance-admin role")
         .reason(ticketNo)
         .changeSummary("grant role finance-admin")
         .build()
 );
 ```
 
-审计事件必须使用受控摘要，不能在 `changeSummary` 中放入完整业务对象或敏感内容。
-本地同步写入只能提高进程侧可靠性，不等于不可抵赖；强合规系统还必须把 audit 通道发送到
-独立索引、独立权限和不可变归档。
+互联网应用应在认证完成后创建 `AuditContext`，把可信来源 IP、稳定用户 ID 和原始
+session ID 交给框架；session 会立即变为单向引用。通过 `openScope()` 包裹业务处理，
+并把同一上下文写入 `UniLogHttpAttributes.AUDIT_CONTEXT` 请求属性，application 与 access
+事件就能共享安全关联字段。
+
+本地同步写入只能提高进程侧可靠性，不等于不可抵赖。提供一个
+`AppendOnlyAuditSink` Spring Bean 后，UniLog 会自动把安全处理后的 `AuditRecord`
+同步交给 WORM、对象锁或账本适配器，失败会抛给调用方。完整代码、失败策略和验收要求见
+[审计追溯与不可变存储接入](17-audit-traceability-integration.md)。
 
 ## 7. HTTP 访问日志
 

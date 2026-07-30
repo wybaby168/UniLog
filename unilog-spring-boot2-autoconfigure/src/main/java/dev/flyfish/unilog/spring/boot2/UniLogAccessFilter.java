@@ -10,6 +10,7 @@ package dev.flyfish.unilog.spring.boot2;
 
 import dev.flyfish.unilog.api.AccessLogEvent;
 import dev.flyfish.unilog.api.AccessLogPublisher;
+import dev.flyfish.unilog.api.AuditContext;
 import dev.flyfish.unilog.config.LoggingSettings;
 import dev.flyfish.unilog.context.TraceContextBridge;
 import dev.flyfish.unilog.http.AccessLogFailureHandler;
@@ -275,6 +276,10 @@ public final class UniLogAccessFilter extends OncePerRequestFilter {
             Object routeAttribute = request.getAttribute(
                 HandlerMapping.BEST_MATCHING_PATTERN_ATTRIBUTE
             );
+            Object contextAttribute = request.getAttribute(UniLogHttpAttributes.AUDIT_CONTEXT);
+            AuditContext auditContext = contextAttribute instanceof AuditContext
+                ? (AuditContext) contextAttribute
+                : null;
             return AccessLogEvent.builder()
                 .method(request.getMethod())
                 .path(request.getRequestURI())
@@ -286,6 +291,7 @@ public final class UniLogAccessFilter extends OncePerRequestFilter {
                 .requestId(requestId)
                 .traceId(traceId)
                 .spanId(spanId)
+                .auditContext(auditContext)
                 .userAgent(includeUserAgent ? request.getHeader("User-Agent") : null)
                 .requestFailed(failed)
                 .build();

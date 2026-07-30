@@ -10,6 +10,7 @@ package dev.flyfish.unilog.spring.boot2;
 
 import dev.flyfish.unilog.api.AccessLogPublisher;
 import dev.flyfish.unilog.api.AccessLogger;
+import dev.flyfish.unilog.api.AppendOnlyAuditSink;
 import dev.flyfish.unilog.api.AuditLogger;
 import dev.flyfish.unilog.api.StructuredLoggerFactory;
 import dev.flyfish.unilog.http.AccessLogFailureHandler;
@@ -25,6 +26,8 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
+
+import java.util.Optional;
 
 /**
  * Registers backend-neutral UniLog API, security, and HTTP policy beans.
@@ -53,8 +56,9 @@ public class UniLogAutoConfiguration {
 
     @Bean
     @ConditionalOnMissingBean
-    public AuditLogger auditLogger(LogSanitizer sanitizer) {
-        return new AuditLogger(sanitizer);
+    public AuditLogger auditLogger(LogSanitizer sanitizer,
+                                   Optional<AppendOnlyAuditSink> appendOnlySink) {
+        return new AuditLogger(sanitizer, appendOnlySink.orElse(null));
     }
 
     @Bean

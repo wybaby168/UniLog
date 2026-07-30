@@ -34,6 +34,7 @@ public final class MdcExportPolicy {
     private static final Set<String> ALLOWED_EXACT_FIELDS = Collections.unmodifiableSet(
         new HashSet<String>(Arrays.asList(
             "event.id",
+            "event.created",
             "event.action",
             "event.kind",
             "event.category",
@@ -56,9 +57,11 @@ public final class MdcExportPolicy {
             "audit.actor.id",
             "audit.target.type",
             "audit.target.id",
+            "audit.description",
             "audit.reason",
             "audit.change_summary",
-            "user.id"
+            "user.id",
+            "session.reference"
         ))
     );
 

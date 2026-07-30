@@ -14,6 +14,7 @@ JAVA_HOME=/Library/Java/JavaVirtualMachines/graalvm-21.jdk/Contents/Home \
   ./mvnw -B -ntp clean verify
 JAVA_HOME=/Library/Java/JavaVirtualMachines/jdk-1.8.jdk/Contents/Home \
   bash scripts/build-legacy-java8.sh
+bash scripts/check-dependency-tree.sh
 JAVA8_HOME=/Library/Java/JavaVirtualMachines/jdk-1.8.jdk/Contents/Home \
 JAVA17_HOME=/Library/Java/JavaVirtualMachines/graalvm-21.jdk/Contents/Home \
   bash scripts/smoke-examples.sh
@@ -23,12 +24,12 @@ git diff --check
 最终结果：
 
 - 更新包 `SHA256SUMS`：**全部通过**，补丁、Git Bundle、源码包和说明文件均未损坏。
-- 架构规则检查：**80 个生产 Java 文件全部通过**。
-- 文件文档检查：**173 个可注释文件全部通过**。
+- 架构规则检查：**83 个生产 Java 文件全部通过**。
+- 文件文档检查：**178 个可注释文件全部通过**。
 - 包结构、Maven 模块、XML、JSON、YAML、Schema、滚动策略、双后端配置和示例约束：**73 项通过，0 项失败**。
 - 3 条 NDJSON 样例全部通过 JSON Schema 校验。
 - 示例源码敏感日志扫描：**0 个问题**。
-- JDK 21 完整 Maven Reactor：**18/18 模块构建成功，43 个测试通过，0 失败，0 错误**。
+- JDK 21 完整 Maven Reactor：**18/18 模块构建成功，54 个测试通过，0 失败，0 错误**。
 - 原生 JDK 8 构建：**9/9 模块构建成功**，两个 Java 8 示例上下文测试通过。
 - 六套示例启动、HTTP 调用及 NDJSON 校验：**全部通过**。
 - `git diff --check`：通过，无尾随空格和补丁空白错误。
@@ -40,7 +41,7 @@ git diff --check
 
 | 模块 | 目标 Java | 编译结果 | class major |
 |---|---:|---|---:|
-| `unilog-core` | 8 | 62 个 class 通过 | 52 |
+| `unilog-core` | 8 | 67 个 class 通过 | 52 |
 | `unilog-logback-support` | 8 | 通过 | 52 |
 | `unilog-log4j2-support` | 8 | 通过 | 52 |
 | Spring Boot 2 适配层 | 8 | 10 个 class 通过 | 52 |
@@ -55,6 +56,9 @@ git diff --check
 - 访问事件不可变校验；
 - 可信代理 CIDR 与转发链解析；
 - `StructuredLogger` 的 Java 8 API 调用路径。
+- 审计强制 actor、成功/失败结果、操作描述、事件 ID 与原始发生时间；
+- 原始 session 的单向引用、用户/IP/session MDC 作用域与访问事件传播；
+- append-only 存储自动装配、不可变记录与失败传播。
 
 ## 3. 架构与安全门禁
 
@@ -85,7 +89,7 @@ git diff --check
 
 | 验证项 | JDK | 结果 |
 |---|---:|---|
-| 完整 `clean verify` | 21 | 18/18 模块成功，43 个测试通过 |
+| 完整 `clean verify` | 21 | 18/18 模块成功，54 个测试通过 |
 | Legacy Reactor | 8u441 | 9/9 模块成功 |
 | Java 8 + Boot 2 + Logback | 8u441 | 启动、HTTP、25 行 NDJSON 通过 |
 | Java 8 + Boot 2 + Log4j2 | 8u441 | 启动、HTTP、25 行 NDJSON 通过 |
@@ -111,11 +115,13 @@ git diff --check
 3. 分别验证 Logback 与 Log4j2 的按天、按大小、启动清理、容量清理和异常关闭恢复。
 4. 将真实日志送入 Filebeat/Fluent Bit 和 Elasticsearch/OpenSearch，验证字段类型、索引模板及 186 天 ILM/ISM。
 5. 在公司的反向代理链路中验证可信代理 CIDR、`Forwarded`、`X-Forwarded-For` 和伪造头失败关闭。
-6. 对审计日志配置独立索引、最小权限、检索审计和 WORM/对象锁归档。
+6. 实现并注入 `AppendOnlyAuditSink`，验证独立索引、最小权限、幂等追加、失败传播、
+   检索审计和 WORM/对象锁归档。
 7. 根据真实峰值计算 `totalSizeCap`，确认本地容量不会意外缩短留存；严格留存以中心平台为准。
 
 ## 7. 结论
 
 该候选分支已达到**命名空间统一、模块边界清晰、Java 8/17 字节码目标可验证、
-双日志后端配置一致、核心安全策略可执行、真实依赖构建与六套示例验证完整**的 PR
-提交状态。滚动压力、集中采集和不可变归档仍应在实际部署环境中完成验收。
+双日志后端配置一致、强制审计字段与安全请求上下文可执行、append-only 存储入口稳定、
+真实依赖构建与六套示例验证完整**的 PR 提交状态。滚动压力、集中采集和真实 WORM
+供应商适配仍应在实际部署环境中完成验收。

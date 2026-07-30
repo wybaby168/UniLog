@@ -15,16 +15,20 @@ http.request.method,keyword,access,yes,internal,low,platform,HTTP method
 http.response.status_code,integer,access,yes,internal,low,platform,HTTP status
 http.route,keyword,access,no,internal,medium,platform,Templated route
 url.path,keyword,access,no,internal,high,platform,Path without query
-client.address,ip_or_keyword,access,no,confidential,high,security,Direct client or trusted proxy-derived address
+client.address,ip_or_keyword,application/access/audit,no,confidential,high,security,Direct client or trusted proxy-derived address
 request.id,keyword,all,no,internal,high,platform,Per-request correlation ID
 trace.id,keyword,all,no,internal,high,observability,Distributed trace ID
 span.id,keyword,all,no,internal,high,observability,Distributed span ID
+user.id,keyword,application/access/audit,no,confidential,high,security,Stable non-secret authenticated actor identifier
+session.reference,keyword,application/access/audit,no,confidential,high,security,One-way SHA-256 session correlation reference
 error.code,keyword,application,no,internal,medium,business,Stable company error code
 unilog.schema_version,keyword,all,yes,internal,low,platform,Schema contract version
 event.id,keyword,audit,yes,internal,high,security,Unique audit event ID
+event.created,date_time,audit,yes,internal,medium,security,Original audit event occurrence time
 audit.actor.type,keyword,audit,yes,internal,low,security,Actor category
-audit.actor.id,keyword,audit,no,confidential,high,security,Actor identifier
-audit.target.type,keyword,audit,yes,internal,low,security,Target category
+audit.actor.id,keyword,audit,yes,confidential,high,security,Actor identifier
+audit.target.type,keyword,audit,no,internal,low,security,Target category
 audit.target.id,keyword,audit,no,confidential,high,security,Target identifier
+audit.description,keyword,audit,yes,confidential,medium,security,Controlled operation description
 audit.reason,keyword,audit,no,confidential,medium,security,Controlled reason or ticket reference
 audit.change_summary,keyword,audit,no,confidential,medium,security,Bounded controlled summary

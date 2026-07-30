@@ -9,11 +9,23 @@
     "mappings": {
       "properties": {
         "application": {"properties": {"logging": {"properties": {"schema_version": {"type": "keyword"}}}}},
-        "event": {"properties": {"duration": {"type": "long"}, "action": {"type": "keyword"}, "dataset": {"type": "keyword"}}},
+        "event": {"properties": {"duration": {"type": "long"}, "id": {"type": "keyword", "ignore_above": 128}, "created": {"type": "date"}, "action": {"type": "keyword"}, "dataset": {"type": "keyword"}, "outcome": {"type": "keyword"}}},
         "http": {"properties": {"response": {"properties": {"status_code": {"type": "integer"}}}}},
+        "client": {"properties": {"address": {"type": "keyword", "ignore_above": 256}}},
         "request": {"properties": {"id": {"type": "keyword"}}},
+        "session": {"properties": {"reference": {"type": "keyword", "ignore_above": 71}}},
         "trace": {"properties": {"id": {"type": "keyword"}}},
         "span": {"properties": {"id": {"type": "keyword"}}},
+        "user": {"properties": {"id": {"type": "keyword", "ignore_above": 256}}},
+        "audit": {
+          "properties": {
+            "actor": {"properties": {"type": {"type": "keyword"}, "id": {"type": "keyword"}}},
+            "target": {"properties": {"type": {"type": "keyword"}, "id": {"type": "keyword"}}},
+            "description": {"type": "keyword", "ignore_above": 2048},
+            "reason": {"type": "keyword", "ignore_above": 1024},
+            "change_summary": {"type": "keyword", "ignore_above": 4096}
+          }
+        },
         "error": {"properties": {"code": {"type": "keyword"}}}
       },
       "dynamic_templates": [
