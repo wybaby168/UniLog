@@ -72,4 +72,39 @@ class DefaultLogSanitizerTest {
         };
         assertTrue(new DefaultLogSanitizer().sanitizeValue("custom.value", dangerous).startsWith("[object:"));
     }
+
+    @Test
+    void keepsSupplementaryUnicodeIntactAtTruncationBoundary() {
+        LogSanitizer sanitizer = new DefaultLogSanitizer(128, 10);
+        // 113 BMP characters put the first half of the emoji exactly at the old cut boundary.
+        String result = sanitizer.sanitizeText(repeat('a', 113) + "\uD83D\uDE00" + repeat('b', 32));
+
+        assertTrue(result.endsWith("...[truncated]"));
+        assertTrue(result.length() <= 128);
+        assertFalse(hasUnpairedSurrogate(result));
+    }
+
+    private static String repeat(char value, int count) {
+        StringBuilder builder = new StringBuilder(count);
+        for (int index = 0; index < count; index++) {
+            builder.append(value);
+        }
+        return builder.toString();
+    }
+
+    private static boolean hasUnpairedSurrogate(String value) {
+        for (int index = 0; index < value.length(); index++) {
+            char current = value.charAt(index);
+            if (Character.isHighSurrogate(current)) {
+                if (index + 1 >= value.length()
+                    || !Character.isLowSurrogate(value.charAt(index + 1))) {
+                    return true;
+                }
+                index++;
+            } else if (Character.isLowSurrogate(current)) {
+                return true;
+            }
+        }
+        return false;
+    }
 }
