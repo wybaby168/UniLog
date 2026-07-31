@@ -21,6 +21,8 @@ public final class UniLogHttpAttributes {
      * authentication.
      */
     public static final String AUDIT_CONTEXT = "unilog.audit.context";
+    /** Marker showing that the configured identity provider has already run for this request. */
+    public static final String IDENTITY_RESOLVED = "unilog.identity.resolved";
 
     private UniLogHttpAttributes() {
     }

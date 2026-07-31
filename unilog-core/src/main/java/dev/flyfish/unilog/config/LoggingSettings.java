@@ -34,6 +34,7 @@ public class LoggingSettings {
     private FileSettings file = new FileSettings();
     private AsyncSettings async = new AsyncSettings();
     private AccessSettings access = new AccessSettings();
+    private IdentitySettings identity = new IdentitySettings();
     private SecuritySettings security = new SecuritySettings();
 
     /**
@@ -188,6 +189,20 @@ public class LoggingSettings {
      */
     public void setAccess(AccessSettings access) {
         this.access = access == null ? new AccessSettings() : access;
+    }
+
+    /**
+     * @return non-null authenticated identity propagation settings
+     */
+    public IdentitySettings getIdentity() {
+        return identity;
+    }
+
+    /**
+     * @param identity identity propagation settings; {@code null} restores defaults
+     */
+    public void setIdentity(IdentitySettings identity) {
+        this.identity = identity == null ? new IdentitySettings() : identity;
     }
 
     /**
@@ -521,6 +536,46 @@ public class LoggingSettings {
             return values == null
                 ? new ArrayList<String>()
                 : new ArrayList<String>(values);
+        }
+    }
+
+    /** Authenticated user and governed business identity propagation policy. */
+    public static class IdentitySettings {
+        /**
+         * Default order runs after Spring Security's standard filter-chain registration while
+         * remaining before ordinary application filters and controllers.
+         */
+        public static final int DEFAULT_FILTER_ORDER = -50;
+
+        private boolean enabled = true;
+        private int filterOrder = DEFAULT_FILTER_ORDER;
+
+        /**
+         * @return whether a registered {@code UniLogIdentityProvider} is applied to HTTP requests
+         */
+        public boolean isEnabled() {
+            return enabled;
+        }
+
+        /**
+         * @param enabled whether authenticated identity propagation is enabled
+         */
+        public void setEnabled(boolean enabled) {
+            this.enabled = enabled;
+        }
+
+        /**
+         * @return Spring filter order for identity resolution
+         */
+        public int getFilterOrder() {
+            return filterOrder;
+        }
+
+        /**
+         * @param filterOrder filter order; adjust when a custom security chain runs later
+         */
+        public void setFilterOrder(int filterOrder) {
+            this.filterOrder = filterOrder;
         }
     }
 

@@ -1,2 +1,3 @@
 dev.flyfish.unilog.spring.boot3.UniLogAutoConfiguration
 dev.flyfish.unilog.spring.boot3.UniLogHttpAutoConfiguration
+dev.flyfish.unilog.spring.boot3.UniLogIdentityAutoConfiguration

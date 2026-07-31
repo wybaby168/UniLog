@@ -13,7 +13,9 @@ import dev.flyfish.unilog.context.MdcScope;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
+import java.util.Collections;
 import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.regex.Pattern;
 
 /**
@@ -30,12 +32,16 @@ public final class AuditContext {
     private final String actorId;
     private final String sourceAddress;
     private final String sessionReference;
+    private final Map<String, String> identityFields;
 
     private AuditContext(Builder builder) {
         this.actorType = requiredSingleLine("actorType", builder.actorType, 64);
         this.actorId = requiredSingleLine("actorId", builder.actorId, 256);
         this.sourceAddress = optionalSingleLine("sourceAddress", builder.sourceAddress, 256);
         this.sessionReference = validateSessionReference(builder.sessionReference);
+        this.identityFields = Collections.unmodifiableMap(
+            new LinkedHashMap<String, String>(builder.identityFields)
+        );
     }
 
     /**
@@ -47,6 +53,20 @@ public final class AuditContext {
      */
     public static Builder builder(String actorType, String actorId) {
         return new Builder(actorType, actorId);
+    }
+
+    /**
+     * Starts a context using a common type-safe actor classification.
+     *
+     * @param actorType common actor classification
+     * @param actorId stable non-secret actor identifier
+     * @return context builder
+     */
+    public static Builder builder(AuditActorType actorType, String actorId) {
+        if (actorType == null) {
+            throw new IllegalArgumentException("actorType must not be null");
+        }
+        return builder(actorType.value(), actorId);
     }
 
     /**
@@ -113,6 +133,36 @@ public final class AuditContext {
     }
 
     /**
+     * Returns governed business identity fields resolved together with the authenticated actor.
+     *
+     * <p>Keys are limited to {@code business.*}, {@code application.*}, and {@code labels.*}.
+     * Framework-owned fields such as {@code user.id} and {@code client.address} cannot be
+     * replaced.</p>
+     *
+     * @return immutable insertion-ordered identity field map
+     */
+    public Map<String, String> getIdentityFields() {
+        return identityFields;
+    }
+
+    /**
+     * Rebuilds this identity with a source address resolved by the trusted transport adapter.
+     *
+     * <p>This method lets the HTTP adapter remain authoritative for {@code client.address}, even
+     * when the business identity provider is implemented by application code.</p>
+     *
+     * @param value trusted source address
+     * @return copied context with the supplied source address
+     */
+    public AuditContext withSourceAddress(String value) {
+        Builder builder = builder(actorType, actorId)
+            .sourceAddress(value)
+            .sessionReference(sessionReference);
+        builder.fields(identityFields);
+        return builder.build();
+    }
+
+    /**
      * Opens a scoped MDC overlay so application logs emitted inside the scope carry the safe actor,
      * source-address, and pseudonymous session correlation fields.
      *
@@ -132,6 +182,7 @@ public final class AuditContext {
         if (sessionReference != null) {
             fields.put("session.reference", sessionReference);
         }
+        fields.putAll(identityFields);
         return MdcScope.open(fields);
     }
 
@@ -183,6 +234,8 @@ public final class AuditContext {
         private final String actorId;
         private String sourceAddress;
         private String sessionReference;
+        private final LinkedHashMap<String, String> identityFields =
+            new LinkedHashMap<String, String>();
 
         private Builder(String actorType, String actorId) {
             this.actorType = actorType;
@@ -219,6 +272,53 @@ public final class AuditContext {
          */
         public Builder sessionReference(String value) {
             this.sessionReference = validateSessionReference(value);
+            return this;
+        }
+
+        /**
+         * Adds one stable, non-secret business identity field.
+         *
+         * @param key governed key in the {@code business.*}, {@code application.*}, or
+         *            {@code labels.*} namespace
+         * @param value stable single-line value
+         * @return this builder
+         */
+        public Builder field(String key, String value) {
+            LogFields.of(key, value);
+            if (identityFields.size() >= 32 && !identityFields.containsKey(key)) {
+                throw new IllegalArgumentException("identity fields must not exceed 32 entries");
+            }
+            identityFields.put(key, requiredSingleLine("identity field " + key, value, 256));
+            return this;
+        }
+
+        /**
+         * Adds one stable, non-secret identity field using a type-safe catalog entry.
+         *
+         * @param key governed field catalog entry
+         * @param value stable single-line value
+         * @return this builder
+         */
+        public Builder field(LogFieldName key, String value) {
+            if (key == null) {
+                throw new IllegalArgumentException("identity field key must not be null");
+            }
+            return field(key.value(), value);
+        }
+
+        /**
+         * Adds governed business identity fields.
+         *
+         * @param values identity field map
+         * @return this builder
+         */
+        public Builder fields(Map<String, String> values) {
+            if (values == null) {
+                return this;
+            }
+            for (Map.Entry<String, String> entry : values.entrySet()) {
+                field(entry.getKey(), entry.getValue());
+            }
             return this;
         }
 

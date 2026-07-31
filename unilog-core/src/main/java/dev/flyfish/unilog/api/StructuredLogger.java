@@ -222,6 +222,162 @@ public final class StructuredLogger {
     }
 
     /**
+     * Logs a TRACE event from a type-safe event catalog.
+     *
+     * @param eventName event catalog entry
+     */
+    public void trace(LogEventName eventName) {
+        trace(eventValue(eventName));
+    }
+
+    /**
+     * Logs a TRACE event from a type-safe event catalog.
+     *
+     * @param eventName event catalog entry
+     * @param fields governed application fields
+     */
+    public void trace(LogEventName eventName, LogFields fields) {
+        trace(eventValue(eventName), fields);
+    }
+
+    /**
+     * Logs a DEBUG event from a type-safe event catalog.
+     *
+     * @param eventName event catalog entry
+     */
+    public void debug(LogEventName eventName) {
+        debug(eventValue(eventName));
+    }
+
+    /**
+     * Logs a DEBUG event from a type-safe event catalog.
+     *
+     * @param eventName event catalog entry
+     * @param fields governed application fields
+     */
+    public void debug(LogEventName eventName, LogFields fields) {
+        debug(eventValue(eventName), fields);
+    }
+
+    /**
+     * Logs an INFO event from a type-safe event catalog.
+     *
+     * @param eventName event catalog entry
+     */
+    public void info(LogEventName eventName) {
+        info(eventValue(eventName));
+    }
+
+    /**
+     * Logs an INFO event from a type-safe event catalog.
+     *
+     * @param eventName event catalog entry
+     * @param fields governed application fields
+     */
+    public void info(LogEventName eventName, LogFields fields) {
+        info(eventValue(eventName), fields);
+    }
+
+    /**
+     * Logs a completed INFO event from a type-safe event catalog.
+     *
+     * @param eventName event catalog entry
+     * @param outcome normalized operation outcome
+     * @param fields governed application fields
+     */
+    public void info(LogEventName eventName, LogOutcome outcome, LogFields fields) {
+        info(eventValue(eventName), outcome, fields);
+    }
+
+    /**
+     * Logs a WARN event from a type-safe event catalog.
+     *
+     * @param eventName event catalog entry
+     */
+    public void warn(LogEventName eventName) {
+        warn(eventValue(eventName));
+    }
+
+    /**
+     * Logs a WARN event from a type-safe event catalog.
+     *
+     * @param eventName event catalog entry
+     * @param fields governed application fields
+     */
+    public void warn(LogEventName eventName, LogFields fields) {
+        warn(eventValue(eventName), fields);
+    }
+
+    /**
+     * Logs a completed WARN event from a type-safe event catalog.
+     *
+     * @param eventName event catalog entry
+     * @param outcome normalized operation outcome
+     * @param fields governed application fields
+     * @param throwable associated failure, or {@code null}
+     */
+    public void warn(LogEventName eventName,
+                     LogOutcome outcome,
+                     LogFields fields,
+                     Throwable throwable) {
+        warn(eventValue(eventName), outcome, fields, throwable);
+    }
+
+    /**
+     * Logs an ERROR event using a catalog event and raw compatible error code.
+     *
+     * @param eventName event catalog entry
+     * @param errorCode stable uppercase application error code
+     * @param throwable associated failure
+     */
+    public void error(LogEventName eventName, String errorCode, Throwable throwable) {
+        error(eventValue(eventName), errorCode, throwable);
+    }
+
+    /**
+     * Logs an ERROR event using a catalog event and raw compatible error code.
+     *
+     * @param eventName event catalog entry
+     * @param errorCode stable uppercase application error code
+     * @param fields governed application fields
+     * @param throwable associated failure
+     */
+    public void error(LogEventName eventName,
+                      String errorCode,
+                      LogFields fields,
+                      Throwable throwable) {
+        error(eventValue(eventName), errorCode, fields, throwable);
+    }
+
+    /**
+     * Logs an ERROR event entirely from type-safe catalogs.
+     *
+     * @param eventName event catalog entry
+     * @param errorCode error-code catalog entry
+     * @param throwable associated failure
+     */
+    public void error(LogEventName eventName,
+                      LogErrorCode errorCode,
+                      Throwable throwable) {
+        error(eventValue(eventName), errorCodeValue(errorCode), throwable);
+    }
+
+    /**
+     * Logs an ERROR event with governed fields entirely from type-safe catalogs.
+     *
+     * @param eventName event catalog entry
+     * @param errorCode error-code catalog entry
+     * @param fields governed application fields
+     * @param throwable associated failure
+     */
+    public void error(LogEventName eventName,
+                      LogErrorCode errorCode,
+                      LogFields fields,
+                      Throwable throwable) {
+        error(eventValue(eventName), errorCodeValue(errorCode), fields, throwable);
+    }
+
+    /**
      * Logs a structured event using an explicit severity.
      *
      * <p>Prefer the severity-specific methods in ordinary application code. This method exists for
@@ -239,6 +395,23 @@ public final class StructuredLogger {
                     LogFields fields,
                     Throwable throwable) {
         log(level, eventName, outcome, fields, null, throwable);
+    }
+
+    /**
+     * Logs a catalog event using an explicit severity.
+     *
+     * @param level event severity
+     * @param eventName event catalog entry
+     * @param outcome normalized operation outcome
+     * @param fields governed application fields
+     * @param throwable associated failure, or {@code null}
+     */
+    public void log(LogLevel level,
+                    LogEventName eventName,
+                    LogOutcome outcome,
+                    LogFields fields,
+                    Throwable throwable) {
+        log(level, eventValue(eventName), outcome, fields, throwable);
     }
 
     private void log(LogLevel level,
@@ -349,5 +522,19 @@ public final class StructuredLogger {
         } else {
             delegate.error(eventName, throwable);
         }
+    }
+
+    private static String eventValue(LogEventName value) {
+        if (value == null) {
+            throw new IllegalArgumentException("eventName must not be null");
+        }
+        return value.value();
+    }
+
+    private static String errorCodeValue(LogErrorCode value) {
+        if (value == null) {
+            throw new IllegalArgumentException("errorCode must not be null");
+        }
+        return value.value();
     }
 }

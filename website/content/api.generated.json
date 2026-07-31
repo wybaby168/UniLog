@@ -19,6 +19,7 @@
       "public String getSpanId()",
       "public String getUserId()",
       "public String getSessionReference()",
+      "public Map<String, String> getIdentityFields()",
       "public String getUserAgent()",
       "public boolean isRequestFailed()",
       "public Builder method(String value)",
@@ -75,6 +76,30 @@
     "sourceUrl": "https://github.com/wybaby168/UniLog/blob/main/unilog-core/src/main/java/dev/flyfish/unilog/api/AppendOnlyAuditSink.java"
   },
   {
+    "name": "AuditActorType",
+    "kind": "enum",
+    "packageName": "dev.flyfish.unilog.api",
+    "moduleName": "unilog-core",
+    "description": "Common stable actor types used by audit and identity contexts.",
+    "signatures": [
+      "public String value()"
+    ],
+    "sourcePath": "unilog-core/src/main/java/dev/flyfish/unilog/api/AuditActorType.java",
+    "sourceUrl": "https://github.com/wybaby168/UniLog/blob/main/unilog-core/src/main/java/dev/flyfish/unilog/api/AuditActorType.java"
+  },
+  {
+    "name": "AuditCategory",
+    "kind": "enum",
+    "packageName": "dev.flyfish.unilog.api",
+    "moduleName": "unilog-core",
+    "description": "Supported ECS `event.category` values for audit events.",
+    "signatures": [
+      "public String ecsValue()"
+    ],
+    "sourcePath": "unilog-core/src/main/java/dev/flyfish/unilog/api/AuditCategory.java",
+    "sourceUrl": "https://github.com/wybaby168/UniLog/blob/main/unilog-core/src/main/java/dev/flyfish/unilog/api/AuditCategory.java"
+  },
+  {
     "name": "AuditContext",
     "kind": "class",
     "packageName": "dev.flyfish.unilog.api",
@@ -82,16 +107,22 @@
     "description": "Validated actor, network-source, and pseudonymous session context for audit events. Callers must pass the client address returned by the trusted UniLog client-address resolver. Raw session identifiers are never retained: immediately replaces the supplied value with a SHA-256 reference suitable only for correlation.",
     "signatures": [
       "public static Builder builder(String actorType, String actorId)",
+      "public static Builder builder(AuditActorType actorType, String actorId)",
       "public static String pseudonymizeSession(String rawSessionId)",
       "public String getActorType()",
       "public String getActorId()",
       "public String getUserId()",
       "public String getSourceAddress()",
       "public String getSessionReference()",
+      "public Map<String, String> getIdentityFields()",
+      "public AuditContext withSourceAddress(String value)",
       "public MdcScope openScope()",
       "public Builder sourceAddress(String value)",
       "public Builder sessionId(String value)",
       "public Builder sessionReference(String value)",
+      "public Builder field(String key, String value)",
+      "public Builder field(LogFieldName key, String value)",
+      "public Builder fields(Map<String, String> values)",
       "public AuditContext build()"
     ],
     "sourcePath": "unilog-core/src/main/java/dev/flyfish/unilog/api/AuditContext.java",
@@ -105,6 +136,8 @@
     "description": "Immutable security or compliance audit fact. An audit fact captures a stable action, ECS taxonomy, actor, target, outcome, reason, and a controlled change summary. It intentionally avoids free-form object serialization and is emitted through the dedicated synchronous audit channel.",
     "signatures": [
       "public static Builder builder(String action)",
+      "public static Builder builder(LogEventName action)",
+      "public static Builder builder(StandardAuditAction action)",
       "public String getEventId()",
       "public Instant getOccurredAt()",
       "public String getAction()",
@@ -121,12 +154,18 @@
       "public String getReason()",
       "public String getChangeSummary()",
       "public LogFields getFields()",
+      "public LogFields getIdentityFields()",
+      "public LogFields getRequestFields()",
+      "public LogFields getResponseFields()",
       "public Builder eventId(String value)",
       "public Builder occurredAt(Instant value)",
       "public Builder category(String value)",
+      "public Builder category(AuditCategory value)",
       "public Builder type(String value)",
+      "public Builder type(AuditType value)",
       "public Builder outcome(LogOutcome value)",
       "public Builder actor(String actorType, String actorId)",
+      "public Builder actor(AuditActorType actorType, String actorId)",
       "public Builder context(AuditContext value)",
       "public Builder sourceAddress(String value)",
       "public Builder sessionReference(String value)",
@@ -135,6 +174,8 @@
       "public Builder reason(String value)",
       "public Builder changeSummary(String value)",
       "public Builder fields(LogFields value)",
+      "public Builder requestFields(LogFields value)",
+      "public Builder responseFields(LogFields value)",
       "public AuditEvent build()"
     ],
     "sourcePath": "unilog-core/src/main/java/dev/flyfish/unilog/api/AuditEvent.java",
@@ -172,6 +213,60 @@
     "sourceUrl": "https://github.com/wybaby168/UniLog/blob/main/unilog-core/src/main/java/dev/flyfish/unilog/api/AuditRecord.java"
   },
   {
+    "name": "AuditType",
+    "kind": "enum",
+    "packageName": "dev.flyfish.unilog.api",
+    "moduleName": "unilog-core",
+    "description": "Supported ECS `event.type` values for audit events.",
+    "signatures": [
+      "public String ecsValue()"
+    ],
+    "sourcePath": "unilog-core/src/main/java/dev/flyfish/unilog/api/AuditType.java",
+    "sourceUrl": "https://github.com/wybaby168/UniLog/blob/main/unilog-core/src/main/java/dev/flyfish/unilog/api/AuditType.java"
+  },
+  {
+    "name": "CommonLogField",
+    "kind": "enum",
+    "packageName": "dev.flyfish.unilog.api",
+    "moduleName": "unilog-core",
+    "description": "Reusable governed field names shared by many applications. Domain-specific fields such as `business.order.id` belong in an application-owned enum implementing ; this catalog intentionally contains only cross-domain keys.",
+    "signatures": [
+      "public String value()"
+    ],
+    "sourcePath": "unilog-core/src/main/java/dev/flyfish/unilog/api/CommonLogField.java",
+    "sourceUrl": "https://github.com/wybaby168/UniLog/blob/main/unilog-core/src/main/java/dev/flyfish/unilog/api/CommonLogField.java"
+  },
+  {
+    "name": "LogErrorCode",
+    "kind": "interface",
+    "packageName": "dev.flyfish.unilog.api",
+    "moduleName": "unilog-core",
+    "description": "Type-safe catalog entry for a stable application error code. Business applications normally implement this interface with an enum maintained by the owning domain. UniLog validates the returned value whenever an error event is published.",
+    "signatures": [],
+    "sourcePath": "unilog-core/src/main/java/dev/flyfish/unilog/api/LogErrorCode.java",
+    "sourceUrl": "https://github.com/wybaby168/UniLog/blob/main/unilog-core/src/main/java/dev/flyfish/unilog/api/LogErrorCode.java"
+  },
+  {
+    "name": "LogEventName",
+    "kind": "interface",
+    "packageName": "dev.flyfish.unilog.api",
+    "moduleName": "unilog-core",
+    "description": "Type-safe catalog entry for a stable structured-log event name. Business applications normally implement this interface with an enum so each event string is declared once and reused by every caller. UniLog validates at publication time, therefore a custom implementation cannot bypass the lowercase dot-notation contract.",
+    "signatures": [],
+    "sourcePath": "unilog-core/src/main/java/dev/flyfish/unilog/api/LogEventName.java",
+    "sourceUrl": "https://github.com/wybaby168/UniLog/blob/main/unilog-core/src/main/java/dev/flyfish/unilog/api/LogEventName.java"
+  },
+  {
+    "name": "LogFieldName",
+    "kind": "interface",
+    "packageName": "dev.flyfish.unilog.api",
+    "moduleName": "unilog-core",
+    "description": "Type-safe catalog entry for one governed application field key. Applications normally implement this interface with a domain enum. Keys are still validated against the `business.*`, `application.*`, and `labels.*` namespaces when added to .",
+    "signatures": [],
+    "sourcePath": "unilog-core/src/main/java/dev/flyfish/unilog/api/LogFieldName.java",
+    "sourceUrl": "https://github.com/wybaby168/UniLog/blob/main/unilog-core/src/main/java/dev/flyfish/unilog/api/LogFieldName.java"
+  },
+  {
     "name": "LogFields",
     "kind": "class",
     "packageName": "dev.flyfish.unilog.api",
@@ -183,6 +278,7 @@
       "public static Builder builder()",
       "public Map<String, Object> asMap()",
       "public Builder put(String key, Object value)",
+      "public Builder put(LogFieldName key, Object value)",
       "public Builder putAll(Map<String, ?> fields)",
       "public LogFields build()"
     ],
@@ -212,6 +308,20 @@
     "sourceUrl": "https://github.com/wybaby168/UniLog/blob/main/unilog-core/src/main/java/dev/flyfish/unilog/api/LogOutcome.java"
   },
   {
+    "name": "StandardAuditAction",
+    "kind": "enum",
+    "packageName": "dev.flyfish.unilog.api",
+    "moduleName": "unilog-core",
+    "description": "Common audit actions with safe ECS category and type defaults. Use an application-owned enum for domain-specific actions. Passing one of these constants to also preselects the associated and .",
+    "signatures": [
+      "public String value()",
+      "public AuditCategory category()",
+      "public AuditType type()"
+    ],
+    "sourcePath": "unilog-core/src/main/java/dev/flyfish/unilog/api/StandardAuditAction.java",
+    "sourceUrl": "https://github.com/wybaby168/UniLog/blob/main/unilog-core/src/main/java/dev/flyfish/unilog/api/StandardAuditAction.java"
+  },
+  {
     "name": "StructuredLogger",
     "kind": "class",
     "packageName": "dev.flyfish.unilog.api",
@@ -235,7 +345,22 @@
       "public void warn(String eventName, LogOutcome outcome, LogFields fields, Throwable throwable)",
       "public void error(String eventName, String errorCode, Throwable throwable)",
       "public void error(String eventName, String errorCode, LogFields fields, Throwable throwable)",
-      "public void log(LogLevel level, String eventName, LogOutcome outcome, LogFields fields, Throwable throwable)"
+      "public void trace(LogEventName eventName)",
+      "public void trace(LogEventName eventName, LogFields fields)",
+      "public void debug(LogEventName eventName)",
+      "public void debug(LogEventName eventName, LogFields fields)",
+      "public void info(LogEventName eventName)",
+      "public void info(LogEventName eventName, LogFields fields)",
+      "public void info(LogEventName eventName, LogOutcome outcome, LogFields fields)",
+      "public void warn(LogEventName eventName)",
+      "public void warn(LogEventName eventName, LogFields fields)",
+      "public void warn(LogEventName eventName, LogOutcome outcome, LogFields fields, Throwable throwable)",
+      "public void error(LogEventName eventName, String errorCode, Throwable throwable)",
+      "public void error(LogEventName eventName, String errorCode, LogFields fields, Throwable throwable)",
+      "public void error(LogEventName eventName, LogErrorCode errorCode, Throwable throwable)",
+      "public void error(LogEventName eventName, LogErrorCode errorCode, LogFields fields, Throwable throwable)",
+      "public void log(LogLevel level, String eventName, LogOutcome outcome, LogFields fields, Throwable throwable)",
+      "public void log(LogLevel level, LogEventName eventName, LogOutcome outcome, LogFields fields, Throwable throwable)"
     ],
     "sourcePath": "unilog-core/src/main/java/dev/flyfish/unilog/api/StructuredLogger.java",
     "sourceUrl": "https://github.com/wybaby168/UniLog/blob/main/unilog-core/src/main/java/dev/flyfish/unilog/api/StructuredLogger.java"
@@ -254,6 +379,46 @@
     ],
     "sourcePath": "unilog-core/src/main/java/dev/flyfish/unilog/api/StructuredLoggerFactory.java",
     "sourceUrl": "https://github.com/wybaby168/UniLog/blob/main/unilog-core/src/main/java/dev/flyfish/unilog/api/StructuredLoggerFactory.java"
+  },
+  {
+    "name": "UniLogIdentityContext",
+    "kind": "class",
+    "packageName": "dev.flyfish.unilog.api",
+    "moduleName": "unilog-core",
+    "description": "Minimal transport projection supplied to a . The context intentionally excludes cookies, authorization headers, query strings, and request bodies. Implementations that need framework-specific claims should read them from their trusted authentication context, for example Spring Security's current `Authentication`.",
+    "signatures": [
+      "public UniLogIdentityContext(String requestId, String method, String path, String principalName, String clientAddress)",
+      "public String getRequestId()",
+      "public String getMethod()",
+      "public String getPath()",
+      "public String getPrincipalName()",
+      "public String getClientAddress()"
+    ],
+    "sourcePath": "unilog-core/src/main/java/dev/flyfish/unilog/api/UniLogIdentityContext.java",
+    "sourceUrl": "https://github.com/wybaby168/UniLog/blob/main/unilog-core/src/main/java/dev/flyfish/unilog/api/UniLogIdentityContext.java"
+  },
+  {
+    "name": "UniLogIdentityProvider",
+    "kind": "interface",
+    "packageName": "dev.flyfish.unilog.api",
+    "moduleName": "unilog-core",
+    "description": "Resolves an authenticated business identity for application, access, and audit correlation. Applications register one provider as a Spring bean. Return an whose actor type is `user` or `admin` to make the stable actor identifier available as `user.id`. Returning `null` denotes an anonymous request. The HTTP adapter always replaces `client.address` with the result of its trusted proxy policy. Implementations must never return passwords, tokens, raw session identifiers, or directly identifying profile data as business fields.",
+    "signatures": [],
+    "sourcePath": "unilog-core/src/main/java/dev/flyfish/unilog/api/UniLogIdentityProvider.java",
+    "sourceUrl": "https://github.com/wybaby168/UniLog/blob/main/unilog-core/src/main/java/dev/flyfish/unilog/api/UniLogIdentityProvider.java"
+  },
+  {
+    "name": "UniLogs",
+    "kind": "class",
+    "packageName": "dev.flyfish.unilog.api",
+    "moduleName": "unilog-core",
+    "description": "Static logger entry point for Lombok `@CustomLog` and non-Spring application code. The Spring-managed remains preferable when an application replaces the sanitizer. This entry point intentionally uses UniLog's production default sanitizer so annotation-generated loggers remain deterministic and backend-neutral.",
+    "signatures": [
+      "public static StructuredLogger getLogger(Class<?> type)",
+      "public static StructuredLogger getLogger(String name)"
+    ],
+    "sourcePath": "unilog-core/src/main/java/dev/flyfish/unilog/api/UniLogs.java",
+    "sourceUrl": "https://github.com/wybaby168/UniLog/blob/main/unilog-core/src/main/java/dev/flyfish/unilog/api/UniLogs.java"
   },
   {
     "name": "BackendDetector",
@@ -339,6 +504,8 @@
       "public void setAsync(AsyncSettings async)",
       "public AccessSettings getAccess()",
       "public void setAccess(AccessSettings access)",
+      "public IdentitySettings getIdentity()",
+      "public void setIdentity(IdentitySettings identity)",
       "public SecuritySettings getSecurity()",
       "public void setSecurity(SecuritySettings security)",
       "public String getBaseDir()",
@@ -380,6 +547,7 @@
       "public void setFilterOrder(int filterOrder)",
       "public List<String> getExcludedPaths()",
       "public void setExcludedPaths(List<String> excludedPaths)",
+      "public static final int DEFAULT_FILTER_ORDER = -50",
       "public int getMaxValueLength()",
       "public void setMaxValueLength(int maxValueLength)",
       "public int getMaxFieldCount()",
@@ -503,7 +671,8 @@
     "description": "Transport-neutral request attribute names shared by Spring Boot compatibility adapters.",
     "signatures": [
       "public static final String REQUEST_ID = \"unilog.request.id\"",
-      "public static final String AUDIT_CONTEXT = \"unilog.audit.context\""
+      "public static final String AUDIT_CONTEXT = \"unilog.audit.context\"",
+      "public static final String IDENTITY_RESOLVED = \"unilog.identity.resolved\""
     ],
     "sourcePath": "unilog-core/src/main/java/dev/flyfish/unilog/http/UniLogHttpAttributes.java",
     "sourceUrl": "https://github.com/wybaby168/UniLog/blob/main/unilog-core/src/main/java/dev/flyfish/unilog/http/UniLogHttpAttributes.java"
@@ -793,6 +962,30 @@
     "sourceUrl": "https://github.com/wybaby168/UniLog/blob/main/unilog-spring-boot2-autoconfigure/src/main/java/dev/flyfish/unilog/spring/boot2/UniLogHttpAutoConfiguration.java"
   },
   {
+    "name": "UniLogIdentityAutoConfiguration",
+    "kind": "class",
+    "packageName": "dev.flyfish.unilog.spring.boot2",
+    "moduleName": "unilog-spring-boot2-autoconfigure",
+    "description": "Activates authenticated business identity propagation when an application supplies a provider.",
+    "signatures": [
+      "public FilterRegistrationBean<UniLogIdentityFilter> uniLogIdentityFilterRegistration( UniLogIdentityProvider identityProvider, ClientAddressResolver clientAddressResolver, AccessLogFailureHandler failureHandler, UniLogProperties properties)"
+    ],
+    "sourcePath": "unilog-spring-boot2-autoconfigure/src/main/java/dev/flyfish/unilog/spring/boot2/UniLogIdentityAutoConfiguration.java",
+    "sourceUrl": "https://github.com/wybaby168/UniLog/blob/main/unilog-spring-boot2-autoconfigure/src/main/java/dev/flyfish/unilog/spring/boot2/UniLogIdentityAutoConfiguration.java"
+  },
+  {
+    "name": "UniLogIdentityFilter",
+    "kind": "class",
+    "packageName": "dev.flyfish.unilog.spring.boot2",
+    "moduleName": "unilog-spring-boot2-autoconfigure",
+    "description": "Resolves the authenticated business identity and scopes it over downstream application logs. The provider runs at most once per Servlet request. Async and error redispatches reuse the immutable request attribute and reopen the MDC scope. Resolution is fail-open so identity infrastructure cannot replace a business response.",
+    "signatures": [
+      "public UniLogIdentityFilter(UniLogIdentityProvider identityProvider, ClientAddressResolver clientAddressResolver, AccessLogFailureHandler failureHandler)"
+    ],
+    "sourcePath": "unilog-spring-boot2-autoconfigure/src/main/java/dev/flyfish/unilog/spring/boot2/UniLogIdentityFilter.java",
+    "sourceUrl": "https://github.com/wybaby168/UniLog/blob/main/unilog-spring-boot2-autoconfigure/src/main/java/dev/flyfish/unilog/spring/boot2/UniLogIdentityFilter.java"
+  },
+  {
     "name": "UniLogProperties",
     "kind": "class",
     "packageName": "dev.flyfish.unilog.spring.boot2",
@@ -894,6 +1087,30 @@
     ],
     "sourcePath": "unilog-spring-boot3-autoconfigure/src/main/java/dev/flyfish/unilog/spring/boot3/UniLogHttpAutoConfiguration.java",
     "sourceUrl": "https://github.com/wybaby168/UniLog/blob/main/unilog-spring-boot3-autoconfigure/src/main/java/dev/flyfish/unilog/spring/boot3/UniLogHttpAutoConfiguration.java"
+  },
+  {
+    "name": "UniLogIdentityAutoConfiguration",
+    "kind": "class",
+    "packageName": "dev.flyfish.unilog.spring.boot3",
+    "moduleName": "unilog-spring-boot3-autoconfigure",
+    "description": "Activates authenticated business identity propagation when an application supplies a provider.",
+    "signatures": [
+      "public FilterRegistrationBean<UniLogIdentityFilter> uniLogIdentityFilterRegistration( UniLogIdentityProvider identityProvider, ClientAddressResolver clientAddressResolver, AccessLogFailureHandler failureHandler, UniLogProperties properties)"
+    ],
+    "sourcePath": "unilog-spring-boot3-autoconfigure/src/main/java/dev/flyfish/unilog/spring/boot3/UniLogIdentityAutoConfiguration.java",
+    "sourceUrl": "https://github.com/wybaby168/UniLog/blob/main/unilog-spring-boot3-autoconfigure/src/main/java/dev/flyfish/unilog/spring/boot3/UniLogIdentityAutoConfiguration.java"
+  },
+  {
+    "name": "UniLogIdentityFilter",
+    "kind": "class",
+    "packageName": "dev.flyfish.unilog.spring.boot3",
+    "moduleName": "unilog-spring-boot3-autoconfigure",
+    "description": "Resolves the authenticated business identity and scopes it over downstream application logs. The provider runs at most once per Servlet request. Async and error redispatches reuse the immutable request attribute and reopen the MDC scope. Resolution is fail-open so identity infrastructure cannot replace a business response.",
+    "signatures": [
+      "public UniLogIdentityFilter(UniLogIdentityProvider identityProvider, ClientAddressResolver clientAddressResolver, AccessLogFailureHandler failureHandler)"
+    ],
+    "sourcePath": "unilog-spring-boot3-autoconfigure/src/main/java/dev/flyfish/unilog/spring/boot3/UniLogIdentityFilter.java",
+    "sourceUrl": "https://github.com/wybaby168/UniLog/blob/main/unilog-spring-boot3-autoconfigure/src/main/java/dev/flyfish/unilog/spring/boot3/UniLogIdentityFilter.java"
   },
   {
     "name": "UniLogProperties",

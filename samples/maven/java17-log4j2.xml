@@ -1,4 +1,4 @@
-<!-- Exclude spring-boot-starter-logging from every Boot starter, import the BOM, then add: -->
+<!-- Spring Boot 3.5: exclude default logging from every Boot starter, import the BOM, then add: -->
 <dependency>
   <groupId>dev.flyfish</groupId>
   <artifactId>unilog-spring-boot3-starter-log4j2</artifactId>

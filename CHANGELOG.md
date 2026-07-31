@@ -1,5 +1,32 @@
 # Changelog
 
+## 2.2.0 - 2026-07-31
+
+- Added type-safe `LogEventName`, `LogFieldName`, and `LogErrorCode` contracts while preserving
+  every existing string-based logging overload.
+- Added governed `CommonLogField`, `StandardAuditAction`, `AuditActorType`, `AuditCategory`, and
+  `AuditType` catalogs for common integration and audit scenarios.
+- Reworked all six runnable examples to keep business log identifiers in an application-owned
+  catalog instead of repeating event, field, and error-code strings at call sites.
+- Split the mixed integration guide into six framework/backend-specific runbooks plus a shared
+  practical guide for root-level `lombok.config`, `@CustomLog`, stable user identity, and explicit
+  business audit snapshots.
+
+## 2.1.0 - 2026-07-31
+
+- Added `UniLogIdentityProvider` with Spring Boot 2 and 3/4 Servlet auto-configuration so stable
+  authenticated user IDs and governed business identity fields propagate into application and
+  access logs after the security chain.
+- Kept access logging metadata-only and added opt-in `AuditEvent.requestFields` /
+  `responseFields` snapshots for specific business audit events.
+- Applied namespace allowlisting, scalar-only serialization, cardinality limits, sensitive-key
+  redaction, and immutable append-only delivery to explicit audit snapshots.
+- Added Lombok `@CustomLog` integration through `UniLogs`, repository configuration, and a real
+  annotation-processing compatibility test.
+- Added identity filter ordering configuration, async/error redispatch support, trusted source-IP
+  replacement, Boot 2/3 parity gates, schema samples, API references, and production integration
+  documentation.
+
 ## 2.0.0 - 2026-07-30
 
 - Standardized all Maven coordinates under `dev.flyfish` and all Java packages under `dev.flyfish.unilog`.

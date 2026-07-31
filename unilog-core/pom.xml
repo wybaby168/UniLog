@@ -7,7 +7,7 @@
     <parent>
         <groupId>dev.flyfish</groupId>
         <artifactId>unilog-parent</artifactId>
-        <version>2.0.1-SNAPSHOT</version>
+        <version>2.2.0</version>
     </parent>
     <artifactId>unilog-core</artifactId>
     <name>UniLog Core</name>
@@ -23,6 +23,12 @@
             <artifactId>junit-jupiter</artifactId>
             <scope>test</scope>
         </dependency>
+        <dependency>
+            <groupId>org.projectlombok</groupId>
+            <artifactId>lombok</artifactId>
+            <version>${lombok.version}</version>
+            <scope>test</scope>
+        </dependency>
         <!-- slf4j-simple 1.7 uses a no-op MDC adapter, so use a real MDC
              implementation to verify context capture and restoration. -->
         <dependency>
@@ -32,4 +38,21 @@
             <scope>test</scope>
         </dependency>
     </dependencies>
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <configuration>
+                    <annotationProcessorPaths>
+                        <path>
+                            <groupId>org.projectlombok</groupId>
+                            <artifactId>lombok</artifactId>
+                            <version>${lombok.version}</version>
+                        </path>
+                    </annotationProcessorPaths>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
 </project>

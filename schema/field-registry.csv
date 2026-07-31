@@ -32,3 +32,9 @@ audit.target.id,keyword,audit,no,confidential,high,security,Target identifier
 audit.description,keyword,audit,yes,confidential,medium,security,Controlled operation description
 audit.reason,keyword,audit,no,confidential,medium,security,Controlled reason or ticket reference
 audit.change_summary,keyword,audit,no,confidential,medium,security,Bounded controlled summary
+audit.request.business.*,keyword,audit,no,confidential,high,business,Explicit privacy-reviewed business request snapshot fields
+audit.request.application.*,keyword,audit,no,confidential,medium,platform,Explicit privacy-reviewed application request snapshot fields
+audit.request.labels.*,keyword,audit,no,internal,low,business,Explicit low-cardinality request snapshot labels
+audit.response.business.*,keyword,audit,no,confidential,high,business,Explicit privacy-reviewed business response snapshot fields
+audit.response.application.*,keyword,audit,no,confidential,medium,platform,Explicit privacy-reviewed application response snapshot fields
+audit.response.labels.*,keyword,audit,no,internal,low,business,Explicit low-cardinality response snapshot labels

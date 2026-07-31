@@ -48,7 +48,7 @@ public final class LogFields {
     /**
      * Creates fields from alternating key/value arguments.
      *
-     * @param keyValues alternating {@link String} keys and values
+     * @param keyValues alternating {@link String} or {@link LogFieldName} keys and values
      * @return immutable fields
      * @throws IllegalArgumentException when the number of arguments is odd or a key is invalid
      */
@@ -61,13 +61,7 @@ public final class LogFields {
         }
         Builder builder = builder();
         for (int index = 0; index < keyValues.length; index += 2) {
-            Object key = keyValues[index];
-            if (!(key instanceof String)) {
-                throw new IllegalArgumentException(
-                    "Field key at index " + index + " must be a String"
-                );
-            }
-            builder.put((String) key, keyValues[index + 1]);
+            builder.put(resolveKey(keyValues[index], index), keyValues[index + 1]);
         }
         return builder.build();
     }
@@ -104,6 +98,24 @@ public final class LogFields {
         );
     }
 
+    private static String resolveKey(Object key, int index) {
+        if (key instanceof String) {
+            return (String) key;
+        }
+        if (key instanceof LogFieldName) {
+            String value = ((LogFieldName) key).value();
+            if (value == null) {
+                throw new IllegalArgumentException(
+                    "LogFieldName at index " + index + " returned null"
+                );
+            }
+            return value;
+        }
+        throw new IllegalArgumentException(
+            "Field key at index " + index + " must be a String or LogFieldName"
+        );
+    }
+
     private static Object freezeValue(Object value) {
         if (value instanceof CharSequence && !(value instanceof String)) {
             return value.toString();
@@ -136,6 +148,21 @@ public final class LogFields {
             validateUserKey(key);
             values.put(key, freezeValue(value));
             return this;
+        }
+
+        /**
+         * Adds or replaces one application field using a type-safe catalog entry.
+         *
+         * @param key governed field catalog entry
+         * @param value field value; {@code null} values are ignored by the sanitizer
+         * @return this builder
+         * @throws IllegalArgumentException when the key is {@code null}, invalid, or framework-owned
+         */
+        public Builder put(LogFieldName key, Object value) {
+            if (key == null) {
+                throw new IllegalArgumentException("field key must not be null");
+            }
+            return put(key.value(), value);
         }
 
         /**

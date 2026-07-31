@@ -66,7 +66,15 @@ public final class MdcExportPolicy {
     );
 
     private static final String[] ALLOWED_APPLICATION_PREFIXES = {
-        "business.", "application.", "labels."
+        "business.",
+        "application.",
+        "labels.",
+        "audit.request.business.",
+        "audit.request.application.",
+        "audit.request.labels.",
+        "audit.response.business.",
+        "audit.response.application.",
+        "audit.response.labels."
     };
 
     private final LogSanitizer sanitizer;

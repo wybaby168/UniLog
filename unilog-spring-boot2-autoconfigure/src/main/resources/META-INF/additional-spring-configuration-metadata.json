@@ -144,6 +144,18 @@
       "type": "java.util.List<java.lang.String>"
     },
     {
+      "name": "flyfish.unilog.identity.enabled",
+      "type": "java.lang.Boolean",
+      "defaultValue": true,
+      "description": "Apply a registered UniLogIdentityProvider to application, access, and audit correlation."
+    },
+    {
+      "name": "flyfish.unilog.identity.filter-order",
+      "type": "java.lang.Integer",
+      "defaultValue": -50,
+      "description": "Identity filter order. The default runs after Spring Security's standard filter chain."
+    },
+    {
       "name": "flyfish.unilog.security.max-value-length",
       "type": "java.lang.Integer",
       "defaultValue": 8192

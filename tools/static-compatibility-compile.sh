@@ -239,7 +239,7 @@ EOF
 package ${servlet//\//.}; public class AsyncEvent { public AsyncContext getAsyncContext(){return null;} }
 EOF
   cat > "$S/$servlet/http/HttpServletRequest.java" <<EOF
-package ${servlet//\//.}.http; import ${servlet//\//.}.AsyncContext; public interface HttpServletRequest { String getRequestURI(); String getHeader(String n); String getRemoteAddr(); String getProtocol(); String getMethod(); Object getAttribute(String n); void setAttribute(String n,Object v); boolean isAsyncStarted(); AsyncContext getAsyncContext(); }
+package ${servlet//\//.}.http; import ${servlet//\//.}.AsyncContext; import java.security.Principal; public interface HttpServletRequest { String getRequestURI(); String getHeader(String n); String getRemoteAddr(); String getProtocol(); String getMethod(); Principal getUserPrincipal(); Object getAttribute(String n); void setAttribute(String n,Object v); boolean isAsyncStarted(); AsyncContext getAsyncContext(); }
 EOF
   cat > "$S/$servlet/http/HttpServletResponse.java" <<EOF
 package ${servlet//\//.}.http; public interface HttpServletResponse { void setHeader(String n,String v); int getStatus(); }

@@ -37,7 +37,10 @@ public final class AuditEvent {
     private final String description;
     private final String reason;
     private final String changeSummary;
+    private final LogFields identityFields;
     private final LogFields fields;
+    private final LogFields requestFields;
+    private final LogFields responseFields;
 
     private AuditEvent(Builder builder) {
         this.eventId = builder.eventId == null
@@ -58,7 +61,16 @@ public final class AuditEvent {
         this.description = requiredBounded("description", builder.description, 2048);
         this.reason = optionalBounded("reason", builder.reason, 1024);
         this.changeSummary = optionalBounded("changeSummary", builder.changeSummary, 4096);
+        this.identityFields = builder.identityFields == null
+            ? LogFields.empty()
+            : builder.identityFields;
         this.fields = builder.fields == null ? LogFields.empty() : builder.fields;
+        this.requestFields = builder.requestFields == null
+            ? LogFields.empty()
+            : builder.requestFields;
+        this.responseFields = builder.responseFields == null
+            ? LogFields.empty()
+            : builder.responseFields;
     }
 
     /**
@@ -69,6 +81,34 @@ public final class AuditEvent {
      */
     public static Builder builder(String action) {
         return new Builder(action);
+    }
+
+    /**
+     * Creates a builder using an application-owned type-safe event catalog.
+     *
+     * @param action stable audit action catalog entry
+     * @return a new builder
+     */
+    public static Builder builder(LogEventName action) {
+        if (action == null) {
+            throw new IllegalArgumentException("action must not be null");
+        }
+        return builder(action.value());
+    }
+
+    /**
+     * Creates a builder for a standard audit action and applies its ECS taxonomy defaults.
+     *
+     * @param action standard audit action
+     * @return a new builder with category and type selected
+     */
+    public static Builder builder(StandardAuditAction action) {
+        if (action == null) {
+            throw new IllegalArgumentException("action must not be null");
+        }
+        return builder(action.value())
+            .category(action.category())
+            .type(action.type());
     }
 
     /**
@@ -183,6 +223,37 @@ public final class AuditEvent {
         return fields;
     }
 
+    /**
+     * @return governed business identity fields inherited from the audit context
+     */
+    public LogFields getIdentityFields() {
+        return identityFields;
+    }
+
+    /**
+     * Returns the explicitly selected business request snapshot for this audit event.
+     *
+     * <p>An empty value means no request snapshot is recorded. UniLog never reads an HTTP request
+     * body automatically.</p>
+     *
+     * @return governed request fields
+     */
+    public LogFields getRequestFields() {
+        return requestFields;
+    }
+
+    /**
+     * Returns the explicitly selected business response snapshot for this audit event.
+     *
+     * <p>An empty value means no response snapshot is recorded. UniLog never reads an HTTP response
+     * body automatically.</p>
+     *
+     * @return governed response fields
+     */
+    public LogFields getResponseFields() {
+        return responseFields;
+    }
+
     private static void requirePair(String name, String type, String id) {
         if ((isBlank(type) && !isBlank(id)) || (!isBlank(type) && isBlank(id))) {
             throw new IllegalArgumentException(name + " type and id must be supplied together");
@@ -241,7 +312,10 @@ public final class AuditEvent {
         private String description;
         private String reason;
         private String changeSummary;
+        private LogFields identityFields = LogFields.empty();
         private LogFields fields = LogFields.empty();
+        private LogFields requestFields = LogFields.empty();
+        private LogFields responseFields = LogFields.empty();
 
         private Builder(String action) {
             this.action = action;
@@ -281,6 +355,19 @@ public final class AuditEvent {
         }
 
         /**
+         * Selects an ECS event category without a raw string.
+         *
+         * @param value ECS category
+         * @return this builder
+         */
+        public Builder category(AuditCategory value) {
+            if (value == null) {
+                throw new IllegalArgumentException("audit category must not be null");
+            }
+            return category(value.ecsValue());
+        }
+
+        /**
          * Selects an ECS event type.
          *
          * @param value ECS type
@@ -289,6 +376,19 @@ public final class AuditEvent {
         public Builder type(String value) {
             this.type = value;
             return this;
+        }
+
+        /**
+         * Selects an ECS event type without a raw string.
+         *
+         * @param value ECS type
+         * @return this builder
+         */
+        public Builder type(AuditType value) {
+            if (value == null) {
+                throw new IllegalArgumentException("audit type must not be null");
+            }
+            return type(value.ecsValue());
         }
 
         /**
@@ -317,6 +417,20 @@ public final class AuditEvent {
         }
 
         /**
+         * Identifies the principal using a common type-safe actor classification.
+         *
+         * @param actorType common actor classification
+         * @param actorId stable actor identifier
+         * @return this builder
+         */
+        public Builder actor(AuditActorType actorType, String actorId) {
+            if (actorType == null) {
+                throw new IllegalArgumentException("actorType must not be null");
+            }
+            return actor(actorType.value(), actorId);
+        }
+
+        /**
          * Applies a validated actor, source address, and pseudonymous session context.
          *
          * @param value audit context
@@ -330,6 +444,9 @@ public final class AuditEvent {
             this.actorId = value.getActorId();
             this.sourceAddress = value.getSourceAddress();
             this.sessionReference = value.getSessionReference();
+            this.identityFields = LogFields.builder()
+                .putAll(value.getIdentityFields())
+                .build();
             return this;
         }
 
@@ -409,6 +526,36 @@ public final class AuditEvent {
          */
         public Builder fields(LogFields value) {
             this.fields = value == null ? LogFields.empty() : value;
+            return this;
+        }
+
+        /**
+         * Records an explicitly selected, privacy-reviewed business request snapshot.
+         *
+         * <p>This method does not inspect or serialize an HTTP request. The caller chooses every
+         * field, and the normal UniLog key, type, length, count, and secret-redaction policy is
+         * applied during publication.</p>
+         *
+         * @param value approved business request fields; {@code null} becomes empty
+         * @return this builder
+         */
+        public Builder requestFields(LogFields value) {
+            this.requestFields = value == null ? LogFields.empty() : value;
+            return this;
+        }
+
+        /**
+         * Records an explicitly selected, privacy-reviewed business response snapshot.
+         *
+         * <p>This method does not inspect or serialize an HTTP response. The caller chooses every
+         * field, and the normal UniLog key, type, length, count, and secret-redaction policy is
+         * applied during publication.</p>
+         *
+         * @param value approved business response fields; {@code null} becomes empty
+         * @return this builder
+         */
+        public Builder responseFields(LogFields value) {
+            this.responseFields = value == null ? LogFields.empty() : value;
             return this;
         }
 

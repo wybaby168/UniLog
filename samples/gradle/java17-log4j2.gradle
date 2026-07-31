@@ -1,8 +1,8 @@
-// Demonstrates Java 17, Spring Boot 3/4, and Log4j2 dependency wiring.
+// Demonstrates Java 17, Spring Boot 3.5, and Log4j2 dependency wiring.
 configurations.configureEach {
     exclude group: "org.springframework.boot", module: "spring-boot-starter-logging"
 }
 dependencies {
-    implementation platform("dev.flyfish:unilog-bom:2.0.0")
+    implementation platform("dev.flyfish:unilog-bom:2.2.0")
     implementation "dev.flyfish:unilog-spring-boot3-starter-log4j2"
 }

@@ -19,6 +19,10 @@
 
 业务错误码由 `StructuredLogger.error` 写入 `error.code`。
 
+业务代码应通过实现 `LogFieldName` 的领域枚举引用字段。`CommonLogField` 提供租户、
+操作、资源、组件、模块、渠道和角色等跨业务通用键；订单号、支付单号等领域键必须放在
+各自业务目录中。字符串重载仅用于兼容存量代码。
+
 ## 3. 高基数控制
 
 允许作为检索字段但不宜聚合：request ID、trace ID、订单 ID、用户 ID。禁止把完整 URL query、异常消息、SQL、堆栈、文件内容设为聚合维度。平台模板应对高基数字段关闭不必要的 eager global ordinals，并限制 dashboard 聚合。
@@ -36,3 +40,9 @@
 - `user.id`：已认证普通用户或管理员的稳定非敏感标识；
 - `client.address`：经过可信代理策略解析的来源地址；
 - `session.reference`：`sha256:<64 hex>` 形式的单向 session 关联引用。
+- `audit.request.business.*` / `audit.request.application.*` / `audit.request.labels.*`：
+  具体业务审计事件显式选择的请求快照；未选择时不产生；
+- `audit.response.business.*` / `audit.response.application.*` / `audit.response.labels.*`：
+  具体业务审计事件显式选择的响应快照；未选择时不产生。
+
+access 不允许使用上述快照命名空间，也不会读取原始请求/响应 Body。

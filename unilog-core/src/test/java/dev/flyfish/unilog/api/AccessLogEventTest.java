@@ -20,6 +20,7 @@ class AccessLogEventTest {
     void createsAValidatedCompletionEvent() {
         AuditContext context = AuditContext.builder("admin", "A-100")
             .sessionId("high-entropy-session-value")
+            .field("business.tenant.id", "T-200")
             .build();
         AccessLogEvent event = AccessLogEvent.builder()
             .method("POST")
@@ -40,6 +41,7 @@ class AccessLogEventTest {
         assertEquals(1_500_000L, event.getDurationNanos());
         assertEquals("A-100", event.getUserId());
         assertEquals(context.getSessionReference(), event.getSessionReference());
+        assertEquals("T-200", event.getIdentityFields().get("business.tenant.id"));
         assertFalse(event.isRequestFailed());
     }
 
