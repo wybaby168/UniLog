@@ -24,5 +24,62 @@ class StructuredLoggerTest {
         assertThrows(IllegalArgumentException.class, () -> logger.info("Order Created"));
         assertDoesNotThrow(() -> logger.info("order.created", LogOutcome.SUCCESS,
             LogFields.of("business.order.id", "O-1")));
+        assertDoesNotThrow(() -> logger.info(
+            OrderEvent.CREATED,
+            LogOutcome.SUCCESS,
+            LogFields.of(OrderField.ORDER_ID, "O-1")
+        ));
+        assertDoesNotThrow(() -> logger.error(
+            OrderEvent.CREATION_FAILED,
+            OrderError.DUPLICATE,
+            LogFields.of(OrderField.ORDER_ID, "O-1"),
+            new IllegalStateException("duplicate")
+        ));
+    }
+
+    private enum OrderEvent implements LogEventName {
+        CREATED("order.created"),
+        CREATION_FAILED("order.creation.failed");
+
+        private final String value;
+
+        OrderEvent(String value) {
+            this.value = value;
+        }
+
+        @Override
+        public String value() {
+            return value;
+        }
+    }
+
+    private enum OrderField implements LogFieldName {
+        ORDER_ID("business.order.id");
+
+        private final String value;
+
+        OrderField(String value) {
+            this.value = value;
+        }
+
+        @Override
+        public String value() {
+            return value;
+        }
+    }
+
+    private enum OrderError implements LogErrorCode {
+        DUPLICATE("ORDER-1007");
+
+        private final String value;
+
+        OrderError(String value) {
+            this.value = value;
+        }
+
+        @Override
+        public String value() {
+            return value;
+        }
     }
 }

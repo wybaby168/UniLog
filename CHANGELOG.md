@@ -1,5 +1,17 @@
 # Changelog
 
+## 2.2.0 - 2026-07-31
+
+- Added type-safe `LogEventName`, `LogFieldName`, and `LogErrorCode` contracts while preserving
+  every existing string-based logging overload.
+- Added governed `CommonLogField`, `StandardAuditAction`, `AuditActorType`, `AuditCategory`, and
+  `AuditType` catalogs for common integration and audit scenarios.
+- Reworked all six runnable examples to keep business log identifiers in an application-owned
+  catalog instead of repeating event, field, and error-code strings at call sites.
+- Split the mixed integration guide into six framework/backend-specific runbooks plus a shared
+  practical guide for root-level `lombok.config`, `@CustomLog`, stable user identity, and explicit
+  business audit snapshots.
+
 ## 2.1.0 - 2026-07-31
 
 - Added `UniLogIdentityProvider` with Spring Boot 2 and 3/4 Servlet auto-configuration so stable

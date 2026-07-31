@@ -5,7 +5,7 @@ UniLog 使用 `dev.flyfish` 命名空间和 Central Publisher Portal 发布正�
 
 ## 1. 正式发布内容
 
-`2.1.0` 发布包含 11 个 Maven Central 组件：
+`2.2.0` 发布包含 11 个 Maven Central 组件：
 
 | 组件 | 用途 |
 |---|---|
@@ -51,8 +51,8 @@ JAVA_HOME=/path/to/jdk21 \
 
 ```bash
 unzip -l target/central-publishing/central-bundle.zip
-gpg --verify unilog-core/target/unilog-core-2.1.0.jar.asc \
-  unilog-core/target/unilog-core-2.1.0.jar
+gpg --verify unilog-core/target/unilog-core-2.2.0.jar.asc \
+  unilog-core/target/unilog-core-2.2.0.jar
 ```
 
 每个 JAR 组件都必须具有主 JAR、sources、Javadoc、POM 及对应签名。正式 `deploy`
@@ -60,11 +60,11 @@ gpg --verify unilog-core/target/unilog-core-2.1.0.jar.asc \
 
 ## 4. 正式发布
 
-正式发布只能从与 POM 版本一致的 Git 标签运行。例如 `2.1.0` 必须使用 `v2.1.0`：
+正式发布只能从与 POM 版本一致的 Git 标签运行。例如 `2.2.0` 必须使用 `v2.2.0`：
 
 ```bash
-git tag -s v2.1.0 -m "UniLog 2.1.0"
-git push origin v2.1.0
+git tag -s v2.2.0 -m "UniLog 2.2.0"
+git push origin v2.2.0
 ```
 
 标签推送后，GitHub Actions 会自动启动 `Maven Central Release`。也可在故障恢复时从
@@ -89,12 +89,12 @@ Central 凭据对应 Maven server id `central`。发布命令会等待 Portal �
 
 Portal 显示发布完成后，依次验证：
 
-1. [UniLog BOM 2.1.0](https://central.sonatype.com/artifact/dev.flyfish/unilog-bom/2.1.0)
+1. [UniLog BOM 2.2.0](https://central.sonatype.com/artifact/dev.flyfish/unilog-bom/2.2.0)
    与 10 个配套组件均可检索；
 2. `repo1.maven.org` 中每个组件具有 POM、主 JAR、sources、Javadoc、签名与校验和；
 3. 在空 Maven 本地仓库中导入 BOM，并分别解析四个 Starter；
 4. 官网、README、Changelog 与 GitHub Release 均指向同一版本和标签；
 5. 签名验证结果对应本文记录的指纹。
 
-Maven Central 的正式坐标不可删除、覆盖或重新发布。若 `2.1.0` 存在问题，只能修复后发布
-新的 `2.1.1`，不得尝试替换已经公开的文件。
+Maven Central 的正式坐标不可删除、覆盖或重新发布。若 `2.2.0` 存在问题，只能修复后发布
+新的 `2.2.1`，不得尝试替换已经公开的文件。

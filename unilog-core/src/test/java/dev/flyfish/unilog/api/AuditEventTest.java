@@ -54,6 +54,34 @@ class AuditEventTest {
     }
 
     @Test
+    void appliesStandardActionTaxonomyWithoutRawStrings() {
+        AuditEvent event = AuditEvent.builder(StandardAuditAction.PERMISSION_GRANTED)
+            .actor(AuditActorType.ADMIN, "A-100")
+            .outcome(LogOutcome.SUCCESS)
+            .description("Grant role")
+            .build();
+
+        assertEquals("permission.granted", event.getAction());
+        assertEquals(AuditCategory.IAM.ecsValue(), event.getCategory());
+        assertEquals(AuditType.CHANGE.ecsValue(), event.getType());
+    }
+
+    @Test
+    void everyStandardActionProvidesAValidTaxonomy() {
+        for (StandardAuditAction action : StandardAuditAction.values()) {
+            AuditEvent event = AuditEvent.builder(action)
+                .actor(AuditActorType.SYSTEM, "unilog-test")
+                .outcome(LogOutcome.SUCCESS)
+                .description("Validate standard action catalog")
+                .build();
+
+            assertEquals(action.value(), event.getAction());
+            assertEquals(action.category().ecsValue(), event.getCategory());
+            assertEquals(action.type().ecsValue(), event.getType());
+        }
+    }
+
+    @Test
     void appliesSafeAuditContext() {
         AuditContext context = AuditContext.builder("admin", "A-100")
             .sourceAddress("203.0.113.10")
@@ -76,13 +104,18 @@ class AuditEventTest {
     @Test
     void recordsSnapshotsOnlyWhenExplicitlySelected() {
         AuditEvent defaultEvent = validBuilder("order.approved").build();
-        AuditEvent capturedEvent = validBuilder("order.approved")
+        AuditEvent capturedEvent = AuditEvent.builder(OrderAuditAction.APPROVED)
+            .category(AuditCategory.DATABASE)
+            .type(AuditType.CHANGE)
+            .actor(AuditActorType.USER, "U-100")
+            .outcome(LogOutcome.SUCCESS)
+            .description("Controlled operation description")
             .requestFields(LogFields.of(
-                "business.order.id", "O-100",
-                "business.approval.level", 2
+                OrderField.ORDER_ID, "O-100",
+                OrderField.APPROVAL_LEVEL, 2
             ))
             .responseFields(LogFields.of(
-                "business.order.status", "APPROVED"
+                OrderField.ORDER_STATUS, "APPROVED"
             ))
             .build();
 
@@ -107,5 +140,37 @@ class AuditEventTest {
             .actor("user", "U-100")
             .outcome(LogOutcome.SUCCESS)
             .description("Controlled operation description");
+    }
+
+    private enum OrderAuditAction implements LogEventName {
+        APPROVED("order.approved");
+
+        private final String value;
+
+        OrderAuditAction(String value) {
+            this.value = value;
+        }
+
+        @Override
+        public String value() {
+            return value;
+        }
+    }
+
+    private enum OrderField implements LogFieldName {
+        ORDER_ID("business.order.id"),
+        APPROVAL_LEVEL("business.approval.level"),
+        ORDER_STATUS("business.order.status");
+
+        private final String value;
+
+        OrderField(String value) {
+            this.value = value;
+        }
+
+        @Override
+        public String value() {
+            return value;
+        }
     }
 }

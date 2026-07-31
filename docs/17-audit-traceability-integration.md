@@ -46,9 +46,7 @@
 `reason` 和 `changeSummary` 是受控摘要，不是请求正文、完整 before/after 对象或 SQL 参数。
 
 ```java
-AuditEvent event = AuditEvent.builder("permission.granted")
-    .category("iam")
-    .type("change")
+AuditEvent event = AuditEvent.builder(StandardAuditAction.PERMISSION_GRANTED)
     .outcome(LogOutcome.SUCCESS)
     .context(auditContext)
     .target("role", "finance-admin")
@@ -64,11 +62,9 @@ auditLogger.log(event);
 和可用的 Trace 继续关联。不要把用户输入的账号、手机号或邮箱直接作为 actor ID：
 
 ```java
-auditLogger.log(AuditEvent.builder("authentication.failed")
-    .category("authentication")
-    .type("denied")
+auditLogger.log(AuditEvent.builder(StandardAuditAction.AUTHENTICATION_FAILED)
     .outcome(LogOutcome.FAILURE)
-    .actor("anonymous", "unauthenticated")
+    .actor(AuditActorType.ANONYMOUS, "unauthenticated")
     .sourceAddress(resolvedClientAddress)
     .description("Authentication rejected")
     .reason("invalid_credentials")
@@ -87,11 +83,11 @@ auditLogger.log(AuditEvent.builder("authentication.failed")
 UniLogIdentityProvider uniLogIdentityProvider(CurrentUserAccessor users) {
     return request -> users.currentUser()
         .map(user -> AuditContext.builder(
-                user.isAdministrator() ? "admin" : "user",
+                user.isAdministrator() ? AuditActorType.ADMIN : AuditActorType.USER,
                 user.getStableUserId()
             )
             .sessionId(user.getSessionId())
-            .field("business.tenant.id", user.getTenantId())
+            .field(CommonLogField.BUSINESS_TENANT_ID, user.getTenantId())
             .build())
         .orElse(null);
 }
@@ -126,20 +122,20 @@ access 事件只含 method、path、route、status、duration、request/trace/us
 只有确需留证的具体 `AuditEvent` 才显式选择业务请求和响应快照：
 
 ```java
-auditLogger.log(AuditEvent.builder("order.approved")
-    .category("database")
-    .type("change")
+auditLogger.log(AuditEvent.builder(OrderLogCatalog.Event.ORDER_APPROVED)
+    .category(AuditCategory.DATABASE)
+    .type(AuditType.CHANGE)
     .outcome(LogOutcome.SUCCESS)
     .context(auditContext)
     .target("order", orderId)
     .description("Approve order")
     .requestFields(LogFields.of(
-        "business.order.id", command.getOrderId(),
-        "business.approval.level", command.getApprovalLevel()
+        OrderLogCatalog.Field.ORDER_ID, command.getOrderId(),
+        OrderLogCatalog.Field.APPROVAL_LEVEL, command.getApprovalLevel()
     ))
     .responseFields(LogFields.of(
-        "business.order.status", result.getStatus(),
-        "business.approval.changed", result.isChanged()
+        OrderLogCatalog.Field.ORDER_STATUS, result.getStatus(),
+        OrderLogCatalog.Field.APPROVAL_CHANGED, result.isChanged()
     ))
     .build());
 ```
