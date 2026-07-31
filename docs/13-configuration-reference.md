@@ -167,7 +167,18 @@ flyfish:
 
 User-Agent 可能包含设备标识和隐私信息，除非有明确用途与数据治理依据，否则保持关闭。
 
-## 6. 安全限制
+## 6. 用户与业务身份解析
+
+| 配置项 | 类型 | 默认值 | 说明 |
+|---|---|---:|---|
+| `flyfish.unilog.identity.enabled` | 布尔值 | `true` | 存在 `UniLogIdentityProvider` Bean 时启用身份传播 |
+| `flyfish.unilog.identity.filter-order` | 整数 | `-50` | 身份 Filter 顺序，默认位于 Spring Security 标准链之后 |
+
+没有 `UniLogIdentityProvider` Bean 时不会注册身份 Filter，也不会猜测或记录 Principal。
+自定义安全 Filter 晚于 `-50` 时，应把本配置调得更晚，保证 Provider 只能看到认证完成后的
+身份。关闭 access 不会关闭身份传播；两者职责独立。
+
+## 7. 安全限制
 
 | 配置项 | 类型 | 默认值 | 说明 |
 |---|---|---:|---|
@@ -179,10 +190,13 @@ UniLog 会中和 CR、LF 等控制字符，并根据敏感键片段自动掩码�
 
 - 密码、令牌、Authorization、Cookie、私钥和密钥；
 - 身份证、银行卡、完整手机号等原始个人敏感信息；
-- 请求体、响应体、文件内容和完整查询串；
+- 原始请求体、原始响应体、文件内容和完整查询串；
 - 未脱敏 SQL 参数和第三方接口凭据。
 
-## 7. 完整 YAML 模板
+具体业务审计事件可以通过 `requestFields` / `responseFields` 选择经过审批的标量快照，
+但 access 永远不抓 Body，敏感数据禁令仍然有效。
+
+## 8. 完整 YAML 模板
 
 下面的配置展示所有可配置项。不要机械复制到生产；未调整的配置保留默认值更容易管理。
 
@@ -236,12 +250,16 @@ flyfish:
         - /actuator/prometheus
         - /favicon.ico
 
+    identity:
+      enabled: true
+      filter-order: -50
+
     security:
       max-value-length: 8192
       max-field-count: 64
 ```
 
-## 8. 配置生效检查
+## 9. 配置生效检查
 
 接入后依次验证：
 

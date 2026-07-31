@@ -6,7 +6,7 @@
 - Access Token、Refresh Token、API Key、Authorization；
 - Cookie、Session ID、私钥、数据库连接口令；
 - 完整身份证、银行卡、手机号、邮箱、家庭地址（确需时应脱敏/令牌化）；
-- 完整 HTTP 请求/响应正文和文件内容；
+- 原始 HTTP 请求/响应正文和文件内容；
 - SQL 全参数、支付报文、第三方回调原文；
 - 任何未经过分类和审批的个人敏感信息。
 
@@ -40,6 +40,11 @@
 `AuditEvent` 在构建时强制校验 actor、成功/失败结果和描述，并自动生成事件 ID 与发生时间。
 `change_summary` 是受控摘要，不是完整 before/after JSON。高敏变更详情存入受控业务审计库，
 日志仅记录引用 ID。
+
+access 日志始终只记录访问元数据。只有具体业务 `AuditEvent` 显式调用
+`requestFields` / `responseFields` 时，才会产生 `audit.request.*` /
+`audit.response.*` 字段；未调用时命名空间不存在。快照只能由业务逐字段选择受控标量，
+仍禁止原始 Body 和个人敏感信息。
 
 ## 5. 审计可靠性边界
 

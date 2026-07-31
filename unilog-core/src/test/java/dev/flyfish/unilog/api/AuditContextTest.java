@@ -36,16 +36,37 @@ class AuditContextTest {
         AuditContext context = AuditContext.builder("user", "U-100")
             .sourceAddress("203.0.113.10")
             .sessionId("high-entropy-session-value")
+            .field("business.tenant.id", "T-200")
             .build();
 
         try (MdcScope ignored = context.openScope()) {
             assertEquals("U-100", MDC.get("user.id"));
             assertEquals("203.0.113.10", MDC.get("client.address"));
             assertEquals(context.getSessionReference(), MDC.get("session.reference"));
+            assertEquals("T-200", MDC.get("business.tenant.id"));
         } finally {
             assertEquals("previous-user", MDC.get("user.id"));
             MDC.clear();
         }
+    }
+
+    @Test
+    void copiesIdentityFieldsWhenTransportReplacesSourceAddress() {
+        AuditContext original = AuditContext.builder("admin", "A-100")
+            .sourceAddress("192.0.2.1")
+            .field("business.tenant.id", "T-200")
+            .build();
+
+        AuditContext resolved = original.withSourceAddress("203.0.113.10");
+
+        assertEquals("203.0.113.10", resolved.getSourceAddress());
+        assertEquals("T-200", resolved.getIdentityFields().get("business.tenant.id"));
+        assertThrows(UnsupportedOperationException.class,
+            () -> resolved.getIdentityFields().put("business.tenant.id", "forged"));
+        assertThrows(IllegalArgumentException.class,
+            () -> AuditContext.builder("user", "U-100")
+                .field("user.id", "forged")
+                .build());
     }
 
     @Test

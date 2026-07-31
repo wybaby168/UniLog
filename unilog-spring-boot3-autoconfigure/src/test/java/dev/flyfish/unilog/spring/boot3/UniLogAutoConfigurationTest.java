@@ -16,15 +16,22 @@ import dev.flyfish.unilog.api.AuditLogger;
 import dev.flyfish.unilog.api.AuditRecord;
 import dev.flyfish.unilog.api.LogOutcome;
 import dev.flyfish.unilog.api.StructuredLoggerFactory;
+import dev.flyfish.unilog.api.UniLogIdentityContext;
+import dev.flyfish.unilog.api.UniLogIdentityProvider;
 import dev.flyfish.unilog.config.LoggingSettings;
 import dev.flyfish.unilog.http.UniLogHttpAttributes;
 import dev.flyfish.unilog.security.SecureRequestIdGenerator;
 import org.junit.jupiter.api.Test;
+import org.slf4j.MDC;
 import org.springframework.boot.autoconfigure.AutoConfigurations;
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;
+import org.springframework.boot.test.context.runner.WebApplicationContextRunner;
+import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.mock.web.MockHttpServletResponse;
 
+import java.security.Principal;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -94,5 +101,71 @@ class UniLogAutoConfigurationTest {
         assertThat(captured.get().getUserId()).isEqualTo("U-100");
         assertThat(captured.get().getSessionReference())
             .isEqualTo(auditContext.getSessionReference());
+    }
+
+    @Test
+    void propagatesResolvedUserAndBusinessIdentityWithoutCapturingBodies() throws Exception {
+        AtomicInteger resolutions = new AtomicInteger();
+        AtomicReference<UniLogIdentityContext> input =
+            new AtomicReference<UniLogIdentityContext>();
+        UniLogIdentityFilter filter = new UniLogIdentityFilter(
+            context -> {
+                resolutions.incrementAndGet();
+                input.set(context);
+                return AuditContext.builder("user", "U-100")
+                    .sourceAddress("192.0.2.1")
+                    .field("business.tenant.id", "T-200")
+                    .build();
+            },
+            (remote, forwarded, xForwardedFor) -> "203.0.113.10",
+            (event, failure) -> {
+                throw failure;
+            }
+        );
+        MockHttpServletRequest request = new MockHttpServletRequest("POST", "/orders/42");
+        request.setAttribute(UniLogHttpAttributes.REQUEST_ID, "request-12345678");
+        request.setUserPrincipal(new Principal() {
+            @Override
+            public String getName() {
+                return "authenticated-principal";
+            }
+        });
+
+        filter.doFilter(request, new MockHttpServletResponse(), (incoming, outgoing) -> {
+            assertThat(MDC.get("user.id")).isEqualTo("U-100");
+            assertThat(MDC.get("business.tenant.id")).isEqualTo("T-200");
+            assertThat(MDC.get("client.address")).isEqualTo("203.0.113.10");
+        });
+        filter.doFilter(request, new MockHttpServletResponse(), (incoming, outgoing) -> {
+        });
+
+        AuditContext resolved = (AuditContext) request.getAttribute(
+            UniLogHttpAttributes.AUDIT_CONTEXT
+        );
+        assertThat(resolutions).hasValue(1);
+        assertThat(input.get().getPrincipalName()).isEqualTo("authenticated-principal");
+        assertThat(input.get().getPath()).isEqualTo("/orders/42");
+        assertThat(resolved.getSourceAddress()).isEqualTo("203.0.113.10");
+        assertThat(MDC.get("user.id")).isNull();
+    }
+
+    @Test
+    void registersIdentityFilterOnlyWhenProviderExists() {
+        new WebApplicationContextRunner()
+            .withConfiguration(AutoConfigurations.of(
+                UniLogAutoConfiguration.class,
+                UniLogIdentityAutoConfiguration.class
+            ))
+            .withBean(UniLogIdentityProvider.class,
+                () -> context -> AuditContext.builder("user", "U-100").build())
+            .run(context -> {
+                assertThat(context).hasBean("uniLogIdentityFilterRegistration");
+                FilterRegistrationBean<?> registration = context.getBean(
+                    "uniLogIdentityFilterRegistration",
+                    FilterRegistrationBean.class
+                );
+                assertThat(registration.getOrder())
+                    .isEqualTo(LoggingSettings.IdentitySettings.DEFAULT_FILTER_ORDER);
+            });
     }
 }

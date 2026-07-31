@@ -18,6 +18,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.util.LinkedHashMap;
+import java.util.Map;
 
 /**
  * Publishes security and compliance facts to the dedicated synchronous audit channel.
@@ -122,7 +123,10 @@ public final class AuditLogger {
 
         LinkedHashMap<String, String> context = new LinkedHashMap<String, String>();
         context.putAll(sanitizer.sanitizeSystemFields(raw));
+        context.putAll(sanitizer.sanitize(event.getIdentityFields()));
         context.putAll(sanitizer.sanitize(event.getFields()));
+        addPrefixed(context, "audit.request.", sanitizer.sanitize(event.getRequestFields()));
+        addPrefixed(context, "audit.response.", sanitizer.sanitize(event.getResponseFields()));
         AuditRecord entry = new AuditRecord(event, context);
 
         RuntimeException publicationFailure = null;
@@ -154,5 +158,13 @@ public final class AuditLogger {
             throw new IllegalArgumentException("appendOnlySink must not be null");
         }
         return value;
+    }
+
+    private static void addPrefixed(LinkedHashMap<String, String> target,
+                                    String prefix,
+                                    Map<String, String> source) {
+        for (Map.Entry<String, String> entry : source.entrySet()) {
+            target.put(prefix + entry.getKey(), entry.getValue());
+        }
     }
 }

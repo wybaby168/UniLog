@@ -9,8 +9,9 @@
 | 能力 | UniLog 提供 | 接入系统负责 |
 |---|---|---|
 | 强制审计字段 | 构建时校验事件 ID、时间、actor、action、description、success/failure | 在所有关键操作终态调用审计 API |
-| 请求关联 | 自动生成/校验 `request.id`，复用 Trace，上下文 API 输出用户、IP、session 引用 | 在认证完成后绑定稳定用户 ID 与现有 session |
-| 隐私保护 | session 立即单向 SHA-256；字段限长、单行化、敏感键掩码 | 不把手机号、证件号、登录凭据、正文写入描述或扩展字段 |
+| 请求关联 | 自动生成/校验 `request.id`，复用 Trace，通过 `UniLogIdentityProvider` 输出用户、IP、session 引用 | 在认证完成后解析稳定用户 ID 与现有 session |
+| 业务审计快照 | 只在具体 `AuditEvent` 显式选择请求/响应字段；access 不抓正文 | 对快照逐字段分级、审批和最小化，不传原始报文 |
+| 隐私保护 | session 立即单向 SHA-256；字段限长、单行化、敏感键掩码 | 不把手机号、证件号、登录凭据或原始正文写入描述和快照 |
 | 防篡改出口 | `AppendOnlyAuditSink`、不可变 `AuditRecord`、失败向调用方传播 | 对接 WORM、对象锁或账本；配置只追加凭据、180 天以上留存与访问审计 |
 
 本地同步 audit 文件是第二份可用性证据，不等于防篡改。只有
@@ -76,43 +77,87 @@ auditLogger.log(AuditEvent.builder("authentication.failed")
 
 ## 4. 安全请求上下文
 
-认证完成后，用业务系统的稳定、非敏感用户 ID 创建 `AuditContext`。来源地址必须来自
-UniLog 注入的 `ClientAddressResolver`，不能直接信任公网传入的 `Forwarded` 或
-`X-Forwarded-For`。只传入现有高熵 session ID，日志中只保留
-`sha256:<64 hex>` 引用。
+认证完成后，用业务系统的稳定、非敏感用户 ID 创建 `AuditContext`。Spring MVC 应用
+注册一个 `UniLogIdentityProvider` Bean；UniLog 默认以 `-50` 顺序在 Spring Security
+标准 Filter 链之后执行。自定义安全链更晚时，调整
+`flyfish.unilog.identity.filter-order`。
 
 ```java
-String sourceAddress = clientAddressResolver.resolve(
-    request.getRemoteAddr(),
-    request.getHeader("Forwarded"),
-    request.getHeader("X-Forwarded-For")
-);
-
-AuditContext.Builder contextBuilder = AuditContext.builder("user", stableUserId)
-    .sourceAddress(sourceAddress);
-HttpSession session = request.getSession(false);
-if (session != null) {
-    contextBuilder.sessionId(session.getId());
-}
-AuditContext auditContext = contextBuilder.build();
-
-request.setAttribute(UniLogHttpAttributes.AUDIT_CONTEXT, auditContext);
-try (MdcScope ignored = auditContext.openScope()) {
-    filterChain.doFilter(request, response);
+@Bean
+UniLogIdentityProvider uniLogIdentityProvider(CurrentUserAccessor users) {
+    return request -> users.currentUser()
+        .map(user -> AuditContext.builder(
+                user.isAdministrator() ? "admin" : "user",
+                user.getStableUserId()
+            )
+            .sessionId(user.getSessionId())
+            .field("business.tenant.id", user.getTenantId())
+            .build())
+        .orElse(null);
 }
 ```
 
-Boot 3/4 使用 `jakarta.servlet.http.HttpSession`，Boot 2.7 使用
-`javax.servlet.http.HttpSession`。该绑定逻辑应位于认证成功之后，并包裹后续业务调用。
-作用域内的应用日志会带上 `request.id`、`user.id`、`client.address` 和
-`session.reference`；UniLog access Filter 会从请求属性读取同一个不可变上下文，
-使最终 access 事件保留用户与 session 关联字段。作用域必须在同一线程关闭；异步任务还应
-使用 `MdcContextSnapshot` 传播。
+Provider 返回 `null` 表示匿名请求。它可以读取受信任的 Spring Security
+`Authentication` 或公司的用户上下文，但不应读取原始 Body、Authorization 或 Cookie。
+UniLog 会使用可信代理策略重新解析并覆盖 `client.address`，防止业务 Provider 伪造来源。
+作用域内的应用日志会带上 `request.id`、`user.id`、`client.address`、
+`session.reference` 和受控业务身份字段；最终 access 事件读取同一个不可变上下文。
+Provider 在同一 Servlet 请求中至多解析一次，async/error 再分派只重开作用域。
 
 不要用手机号、邮箱、姓名、身份证或低熵业务值代替 session ID。SHA-256 引用用于关联，
 不是对低熵个人数据的匿名化保证。
 
-## 5. 接入不可变审计存储
+具体审计事件需要同一身份时，从请求属性读取：
+
+```java
+AuditContext auditContext = (AuditContext) request.getAttribute(
+    UniLogHttpAttributes.AUDIT_CONTEXT
+);
+```
+
+非 Servlet、消息消费和批处理场景仍可手工构建 `AuditContext` 并用 `openScope()` 包裹
+处理边界。
+
+## 5. 只为具体业务审计记录请求与响应
+
+access 事件只含 method、path、route、status、duration、request/trace/user/client 等
+访问元数据，永远不含请求或响应正文。UniLog 也不安装全局 ContentCaching 包装器。
+
+只有确需留证的具体 `AuditEvent` 才显式选择业务请求和响应快照：
+
+```java
+auditLogger.log(AuditEvent.builder("order.approved")
+    .category("database")
+    .type("change")
+    .outcome(LogOutcome.SUCCESS)
+    .context(auditContext)
+    .target("order", orderId)
+    .description("Approve order")
+    .requestFields(LogFields.of(
+        "business.order.id", command.getOrderId(),
+        "business.approval.level", command.getApprovalLevel()
+    ))
+    .responseFields(LogFields.of(
+        "business.order.status", result.getStatus(),
+        "business.approval.changed", result.isChanged()
+    ))
+    .build());
+```
+
+输出字段分别为：
+
+- `audit.request.business.order.id`
+- `audit.request.business.approval.level`
+- `audit.response.business.order.status`
+- `audit.response.business.approval.changed`
+
+未调用 `requestFields` / `responseFields` 时，这两个命名空间完全不存在。字段只接受
+`business.*`、`application.*`、`labels.*` 白名单键和简单标量；敏感键仍会输出
+`[REDACTED]`，未知对象不会执行任意序列化。所谓“完整业务快照”是经过审批的业务字段集合，
+不是原始 HTTP Body。证件号、手机号、姓名、地址、令牌、Cookie、文件和第三方报文原文仍
+禁止进入日志。
+
+## 6. 接入不可变审计存储
 
 业务应用只需提供一个 Spring Bean，Boot 2、3、4 自动装配都会把它连接到
 `AuditLogger`：
@@ -143,7 +188,7 @@ AppendOnlyAuditSink appendOnlyAuditSink(ImmutableAuditStore store) {
 `AuditRecord.asMap()` 是不可修改、按插入顺序排列且已经安全处理的字符串字段快照；
 其中 `@timestamp` 使用事件原始发生时间。适配器不得重新加入请求正文、令牌或原始 session。
 
-## 6. 失败与事务策略
+## 7. 失败与事务策略
 
 当配置了 `AppendOnlyAuditSink`，UniLog 会同时尝试本地同步通道和不可变存储。任一发布
 失败都会在两次尝试结束后抛给调用方，且不会静默降级。
@@ -155,12 +200,14 @@ AppendOnlyAuditSink appendOnlyAuditSink(ImmutableAuditStore store) {
 
 事件应在业务结果确定的边界记录一次。失败路径也必须记录 `FAILURE`，不要只记录成功操作。
 
-## 7. 上线验收
+## 8. 上线验收
 
 - 缺少 actor、outcome 或 description 的事件在测试中构建失败；
 - 普通用户、管理员、匿名失败请求和系统任务都能定位 actor；
 - 同一请求的 application、access、audit 事件可由 request/trace/user/session 引用关联；
 - 原始 session、Cookie、Authorization 和个人敏感数据不出现在日志或不可变存储；
+- 未显式配置快照的审计事件没有 `audit.request.*` / `audit.response.*` 字段；
+- access 事件始终没有请求/响应 Body，显式审计快照能够按敏感键规则掩码；
 - 不可变存储不可用时，关键业务按既定 fail-closed 或恢复策略执行；
 - 重复提交同一 `event.id` 不产生不一致记录；
 - 独立权限、查询/导出审计、180 天以上留存、对象锁和恢复演练均已验证。
