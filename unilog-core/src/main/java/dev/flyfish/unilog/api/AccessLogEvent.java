@@ -10,6 +10,9 @@ package dev.flyfish.unilog.api;
 
 import dev.flyfish.unilog.security.CorrelationIdentifiers;
 
+import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.regex.Pattern;
 
 /**
@@ -35,6 +38,7 @@ public final class AccessLogEvent {
     private final String spanId;
     private final String userId;
     private final String sessionReference;
+    private final Map<String, String> identityFields;
     private final String userAgent;
     private final boolean requestFailed;
 
@@ -53,6 +57,11 @@ public final class AccessLogEvent {
         this.sessionReference = builder.auditContext == null
             ? null
             : builder.auditContext.getSessionReference();
+        this.identityFields = builder.auditContext == null
+            ? Collections.<String, String>emptyMap()
+            : Collections.unmodifiableMap(
+                new LinkedHashMap<String, String>(builder.auditContext.getIdentityFields())
+            );
         this.userAgent = builder.userAgent;
         this.requestFailed = builder.requestFailed;
     }
@@ -148,6 +157,13 @@ public final class AccessLogEvent {
      */
     public String getSessionReference() {
         return sessionReference;
+    }
+
+    /**
+     * @return governed business identity fields captured with the authenticated user
+     */
+    public Map<String, String> getIdentityFields() {
+        return identityFields;
     }
 
     /**

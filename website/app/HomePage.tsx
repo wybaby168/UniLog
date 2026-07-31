@@ -35,7 +35,7 @@ import { documents } from "@/lib/content";
 const mavenSnippet = `<dependency>
   <groupId>dev.flyfish</groupId>
   <artifactId>unilog-spring-boot3-starter-logback</artifactId>
-  <version>2.0.0</version>
+  <version>2.1.0</version>
 </dependency>`;
 
 const capabilities = [
@@ -115,10 +115,10 @@ export default function Home() {
           <div className="hero-copy">
             <a
               className="announcement"
-              href="https://central.sonatype.com/artifact/dev.flyfish/unilog-bom/2.0.0"
+              href="https://central.sonatype.com/artifact/dev.flyfish/unilog-bom/2.1.0"
             >
               <span className="announcement-dot" />
-              UniLog 2.0.0 · Maven Central
+              UniLog 2.1.0 · Maven Central
               <ChevronRight size={15} aria-hidden="true" />
             </a>
             <p className="hero-kicker">ENTERPRISE LOGGING, FINALLY UNIFIED.</p>
@@ -509,7 +509,7 @@ export default function Home() {
                 <span className="code-key">&lt;/artifactId&gt;</span>
                 {"\n  "}
                 <span className="code-key">&lt;version&gt;</span>
-                2.0.0
+                2.1.0
                 <span className="code-key">&lt;/version&gt;</span>
                 {"\n"}
                 <span className="code-muted">&lt;/dependency&gt;</span>
@@ -517,7 +517,7 @@ export default function Home() {
             </pre>
             <div className="code-result">
               <Check size={15} />
-              Maven Central 2.0.0 · Auto-configured · Correlation ready
+              Maven Central 2.1.0 · Auto-configured · Correlation ready
             </div>
           </div>
         </div>

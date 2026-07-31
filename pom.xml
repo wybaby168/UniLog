@@ -6,7 +6,7 @@
     <modelVersion>4.0.0</modelVersion>
     <groupId>dev.flyfish</groupId>
     <artifactId>unilog-parent</artifactId>
-    <version>2.0.0</version>
+    <version>2.1.0</version>
     <packaging>pom</packaging>
     <name>UniLog</name>
     <description>Enterprise unified logging framework for Java 8 and Java 17+ Spring Boot applications</description>
@@ -28,12 +28,12 @@
         <connection>scm:git:https://github.com/wybaby168/UniLog.git</connection>
         <developerConnection>scm:git:ssh://git@github.com/wybaby168/UniLog.git</developerConnection>
         <url>https://github.com/wybaby168/UniLog</url>
-        <tag>v2.0.0</tag>
+        <tag>v2.1.0</tag>
     </scm>
     <properties>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
-        <project.build.outputTimestamp>2026-07-30T00:00:00Z</project.build.outputTimestamp>
+        <project.build.outputTimestamp>2026-07-31T02:02:01Z</project.build.outputTimestamp>
         <maven.compiler.source>8</maven.compiler.source>
         <maven.compiler.target>8</maven.compiler.target>
         <spring-boot2.version>2.7.18</spring-boot2.version>
@@ -45,6 +45,7 @@
         <log4j2.version>2.25.5</log4j2.version>
         <minimum.maven.version>3.8.6</minimum.maven.version>
         <junit.version>5.10.3</junit.version>
+        <lombok.version>1.18.46</lombok.version>
         <maven.compiler.plugin.version>3.11.0</maven.compiler.plugin.version>
         <maven.surefire.plugin.version>3.2.5</maven.surefire.plugin.version>
         <maven.jar.plugin.version>3.4.2</maven.jar.plugin.version>

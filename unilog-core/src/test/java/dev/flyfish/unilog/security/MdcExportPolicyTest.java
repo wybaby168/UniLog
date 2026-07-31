@@ -111,4 +111,18 @@ class MdcExportPolicyTest {
         assertTrue(selected.containsKey("business.api_token"));
         assertEquals(DefaultLogSanitizer.REDACTED, selected.get("business.api_token"));
     }
+
+    @Test
+    void exportsOnlyGovernedAuditSnapshotNamespaces() {
+        Map<String, Object> input = new LinkedHashMap<String, Object>();
+        input.put("audit.request.business.order.id", "O-100");
+        input.put("audit.response.application.result.code", "OK");
+        input.put("audit.request.raw_body", "must-not-leak");
+
+        Map<String, String> selected = policy.select(input);
+
+        assertEquals("O-100", selected.get("audit.request.business.order.id"));
+        assertEquals("OK", selected.get("audit.response.application.result.code"));
+        assertFalse(selected.containsKey("audit.request.raw_body"));
+    }
 }

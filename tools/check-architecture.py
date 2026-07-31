@@ -200,6 +200,8 @@ def main() -> int:
         "UniLogCorrelationFilter.java",
         "UniLogEnvironmentPostProcessor.java",
         "UniLogHttpAutoConfiguration.java",
+        "UniLogIdentityAutoConfiguration.java",
+        "UniLogIdentityFilter.java",
         "UniLogProperties.java",
     )
     boot2_root = ROOT / "unilog-spring-boot2-autoconfigure/src/main/java/dev/flyfish/unilog/spring/boot2"

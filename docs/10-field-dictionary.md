@@ -36,3 +36,9 @@
 - `user.id`：已认证普通用户或管理员的稳定非敏感标识；
 - `client.address`：经过可信代理策略解析的来源地址；
 - `session.reference`：`sha256:<64 hex>` 形式的单向 session 关联引用。
+- `audit.request.business.*` / `audit.request.application.*` / `audit.request.labels.*`：
+  具体业务审计事件显式选择的请求快照；未选择时不产生；
+- `audit.response.business.*` / `audit.response.application.*` / `audit.response.labels.*`：
+  具体业务审计事件显式选择的响应快照；未选择时不产生。
+
+access 不允许使用上述快照命名空间，也不会读取原始请求/响应 Body。

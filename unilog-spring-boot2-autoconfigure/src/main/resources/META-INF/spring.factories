@@ -3,4 +3,5 @@ dev.flyfish.unilog.spring.boot2.UniLogEnvironmentPostProcessor
 
 org.springframework.boot.autoconfigure.EnableAutoConfiguration=\
 dev.flyfish.unilog.spring.boot2.UniLogAutoConfiguration,\
-dev.flyfish.unilog.spring.boot2.UniLogHttpAutoConfiguration
+dev.flyfish.unilog.spring.boot2.UniLogHttpAutoConfiguration,\
+dev.flyfish.unilog.spring.boot2.UniLogIdentityAutoConfiguration

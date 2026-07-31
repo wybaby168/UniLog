@@ -26,6 +26,7 @@ class AuditLoggerTest {
         AuditContext context = AuditContext.builder("admin", "A-100")
             .sourceAddress("203.0.113.10")
             .sessionId("high-entropy-session-value")
+            .field("business.tenant.id", "T-200")
             .build();
         AuditEvent event = AuditEvent.builder("permission.granted")
             .category("iam")
@@ -33,6 +34,11 @@ class AuditLoggerTest {
             .context(context)
             .target("role", "finance-reader")
             .description("Grant finance-reader role")
+            .requestFields(LogFields.of(
+                "business.role.id", "finance-reader",
+                "business.api_token", "must-not-leak"
+            ))
+            .responseFields(LogFields.of("business.permission.changed", true))
             .build();
 
         logger.log(event);
@@ -47,9 +53,35 @@ class AuditLoggerTest {
         assertEquals("203.0.113.10", sink.record.asMap().get("client.address"));
         assertEquals("Grant finance-reader role",
             sink.record.asMap().get("audit.description"));
+        assertEquals("T-200", sink.record.asMap().get("business.tenant.id"));
+        assertEquals("finance-reader",
+            sink.record.asMap().get("audit.request.business.role.id"));
+        assertEquals(DefaultLogSanitizer.REDACTED,
+            sink.record.asMap().get("audit.request.business.api_token"));
+        assertEquals("true",
+            sink.record.asMap().get("audit.response.business.permission.changed"));
         assertNotNull(sink.record.asMap().get("@timestamp"));
         assertThrows(UnsupportedOperationException.class,
             () -> sink.record.asMap().put("event.id", "forged"));
+    }
+
+    @Test
+    void omitsRequestAndResponseNamespacesByDefault() {
+        CapturingSink sink = new CapturingSink();
+        AuditLogger logger = new AuditLogger(new DefaultLogSanitizer(), sink);
+
+        logger.log(AuditEvent.builder("order.viewed")
+            .category("database")
+            .type("access")
+            .outcome(LogOutcome.SUCCESS)
+            .actor("user", "U-100")
+            .description("View order")
+            .build());
+
+        assertTrue(sink.record.asMap().keySet().stream()
+            .noneMatch(key -> key.startsWith("audit.request.")));
+        assertTrue(sink.record.asMap().keySet().stream()
+            .noneMatch(key -> key.startsWith("audit.response.")));
     }
 
     @Test

@@ -19,6 +19,7 @@
       "public String getSpanId()",
       "public String getUserId()",
       "public String getSessionReference()",
+      "public Map<String, String> getIdentityFields()",
       "public String getUserAgent()",
       "public boolean isRequestFailed()",
       "public Builder method(String value)",
@@ -88,10 +89,14 @@
       "public String getUserId()",
       "public String getSourceAddress()",
       "public String getSessionReference()",
+      "public Map<String, String> getIdentityFields()",
+      "public AuditContext withSourceAddress(String value)",
       "public MdcScope openScope()",
       "public Builder sourceAddress(String value)",
       "public Builder sessionId(String value)",
       "public Builder sessionReference(String value)",
+      "public Builder field(String key, String value)",
+      "public Builder fields(Map<String, String> values)",
       "public AuditContext build()"
     ],
     "sourcePath": "unilog-core/src/main/java/dev/flyfish/unilog/api/AuditContext.java",
@@ -121,6 +126,9 @@
       "public String getReason()",
       "public String getChangeSummary()",
       "public LogFields getFields()",
+      "public LogFields getIdentityFields()",
+      "public LogFields getRequestFields()",
+      "public LogFields getResponseFields()",
       "public Builder eventId(String value)",
       "public Builder occurredAt(Instant value)",
       "public Builder category(String value)",
@@ -135,6 +143,8 @@
       "public Builder reason(String value)",
       "public Builder changeSummary(String value)",
       "public Builder fields(LogFields value)",
+      "public Builder requestFields(LogFields value)",
+      "public Builder responseFields(LogFields value)",
       "public AuditEvent build()"
     ],
     "sourcePath": "unilog-core/src/main/java/dev/flyfish/unilog/api/AuditEvent.java",
@@ -256,6 +266,46 @@
     "sourceUrl": "https://github.com/wybaby168/UniLog/blob/main/unilog-core/src/main/java/dev/flyfish/unilog/api/StructuredLoggerFactory.java"
   },
   {
+    "name": "UniLogIdentityContext",
+    "kind": "class",
+    "packageName": "dev.flyfish.unilog.api",
+    "moduleName": "unilog-core",
+    "description": "Minimal transport projection supplied to a . The context intentionally excludes cookies, authorization headers, query strings, and request bodies. Implementations that need framework-specific claims should read them from their trusted authentication context, for example Spring Security's current `Authentication`.",
+    "signatures": [
+      "public UniLogIdentityContext(String requestId, String method, String path, String principalName, String clientAddress)",
+      "public String getRequestId()",
+      "public String getMethod()",
+      "public String getPath()",
+      "public String getPrincipalName()",
+      "public String getClientAddress()"
+    ],
+    "sourcePath": "unilog-core/src/main/java/dev/flyfish/unilog/api/UniLogIdentityContext.java",
+    "sourceUrl": "https://github.com/wybaby168/UniLog/blob/main/unilog-core/src/main/java/dev/flyfish/unilog/api/UniLogIdentityContext.java"
+  },
+  {
+    "name": "UniLogIdentityProvider",
+    "kind": "interface",
+    "packageName": "dev.flyfish.unilog.api",
+    "moduleName": "unilog-core",
+    "description": "Resolves an authenticated business identity for application, access, and audit correlation. Applications register one provider as a Spring bean. Return an whose actor type is `user` or `admin` to make the stable actor identifier available as `user.id`. Returning `null` denotes an anonymous request. The HTTP adapter always replaces `client.address` with the result of its trusted proxy policy. Implementations must never return passwords, tokens, raw session identifiers, or directly identifying profile data as business fields.",
+    "signatures": [],
+    "sourcePath": "unilog-core/src/main/java/dev/flyfish/unilog/api/UniLogIdentityProvider.java",
+    "sourceUrl": "https://github.com/wybaby168/UniLog/blob/main/unilog-core/src/main/java/dev/flyfish/unilog/api/UniLogIdentityProvider.java"
+  },
+  {
+    "name": "UniLogs",
+    "kind": "class",
+    "packageName": "dev.flyfish.unilog.api",
+    "moduleName": "unilog-core",
+    "description": "Static logger entry point for Lombok `@CustomLog` and non-Spring application code. The Spring-managed remains preferable when an application replaces the sanitizer. This entry point intentionally uses UniLog's production default sanitizer so annotation-generated loggers remain deterministic and backend-neutral.",
+    "signatures": [
+      "public static StructuredLogger getLogger(Class<?> type)",
+      "public static StructuredLogger getLogger(String name)"
+    ],
+    "sourcePath": "unilog-core/src/main/java/dev/flyfish/unilog/api/UniLogs.java",
+    "sourceUrl": "https://github.com/wybaby168/UniLog/blob/main/unilog-core/src/main/java/dev/flyfish/unilog/api/UniLogs.java"
+  },
+  {
     "name": "BackendDetector",
     "kind": "class",
     "packageName": "dev.flyfish.unilog.bootstrap",
@@ -339,6 +389,8 @@
       "public void setAsync(AsyncSettings async)",
       "public AccessSettings getAccess()",
       "public void setAccess(AccessSettings access)",
+      "public IdentitySettings getIdentity()",
+      "public void setIdentity(IdentitySettings identity)",
       "public SecuritySettings getSecurity()",
       "public void setSecurity(SecuritySettings security)",
       "public String getBaseDir()",
@@ -380,6 +432,7 @@
       "public void setFilterOrder(int filterOrder)",
       "public List<String> getExcludedPaths()",
       "public void setExcludedPaths(List<String> excludedPaths)",
+      "public static final int DEFAULT_FILTER_ORDER = -50",
       "public int getMaxValueLength()",
       "public void setMaxValueLength(int maxValueLength)",
       "public int getMaxFieldCount()",
@@ -503,7 +556,8 @@
     "description": "Transport-neutral request attribute names shared by Spring Boot compatibility adapters.",
     "signatures": [
       "public static final String REQUEST_ID = \"unilog.request.id\"",
-      "public static final String AUDIT_CONTEXT = \"unilog.audit.context\""
+      "public static final String AUDIT_CONTEXT = \"unilog.audit.context\"",
+      "public static final String IDENTITY_RESOLVED = \"unilog.identity.resolved\""
     ],
     "sourcePath": "unilog-core/src/main/java/dev/flyfish/unilog/http/UniLogHttpAttributes.java",
     "sourceUrl": "https://github.com/wybaby168/UniLog/blob/main/unilog-core/src/main/java/dev/flyfish/unilog/http/UniLogHttpAttributes.java"
@@ -793,6 +847,30 @@
     "sourceUrl": "https://github.com/wybaby168/UniLog/blob/main/unilog-spring-boot2-autoconfigure/src/main/java/dev/flyfish/unilog/spring/boot2/UniLogHttpAutoConfiguration.java"
   },
   {
+    "name": "UniLogIdentityAutoConfiguration",
+    "kind": "class",
+    "packageName": "dev.flyfish.unilog.spring.boot2",
+    "moduleName": "unilog-spring-boot2-autoconfigure",
+    "description": "Activates authenticated business identity propagation when an application supplies a provider.",
+    "signatures": [
+      "public FilterRegistrationBean<UniLogIdentityFilter> uniLogIdentityFilterRegistration( UniLogIdentityProvider identityProvider, ClientAddressResolver clientAddressResolver, AccessLogFailureHandler failureHandler, UniLogProperties properties)"
+    ],
+    "sourcePath": "unilog-spring-boot2-autoconfigure/src/main/java/dev/flyfish/unilog/spring/boot2/UniLogIdentityAutoConfiguration.java",
+    "sourceUrl": "https://github.com/wybaby168/UniLog/blob/main/unilog-spring-boot2-autoconfigure/src/main/java/dev/flyfish/unilog/spring/boot2/UniLogIdentityAutoConfiguration.java"
+  },
+  {
+    "name": "UniLogIdentityFilter",
+    "kind": "class",
+    "packageName": "dev.flyfish.unilog.spring.boot2",
+    "moduleName": "unilog-spring-boot2-autoconfigure",
+    "description": "Resolves the authenticated business identity and scopes it over downstream application logs. The provider runs at most once per Servlet request. Async and error redispatches reuse the immutable request attribute and reopen the MDC scope. Resolution is fail-open so identity infrastructure cannot replace a business response.",
+    "signatures": [
+      "public UniLogIdentityFilter(UniLogIdentityProvider identityProvider, ClientAddressResolver clientAddressResolver, AccessLogFailureHandler failureHandler)"
+    ],
+    "sourcePath": "unilog-spring-boot2-autoconfigure/src/main/java/dev/flyfish/unilog/spring/boot2/UniLogIdentityFilter.java",
+    "sourceUrl": "https://github.com/wybaby168/UniLog/blob/main/unilog-spring-boot2-autoconfigure/src/main/java/dev/flyfish/unilog/spring/boot2/UniLogIdentityFilter.java"
+  },
+  {
     "name": "UniLogProperties",
     "kind": "class",
     "packageName": "dev.flyfish.unilog.spring.boot2",
@@ -894,6 +972,30 @@
     ],
     "sourcePath": "unilog-spring-boot3-autoconfigure/src/main/java/dev/flyfish/unilog/spring/boot3/UniLogHttpAutoConfiguration.java",
     "sourceUrl": "https://github.com/wybaby168/UniLog/blob/main/unilog-spring-boot3-autoconfigure/src/main/java/dev/flyfish/unilog/spring/boot3/UniLogHttpAutoConfiguration.java"
+  },
+  {
+    "name": "UniLogIdentityAutoConfiguration",
+    "kind": "class",
+    "packageName": "dev.flyfish.unilog.spring.boot3",
+    "moduleName": "unilog-spring-boot3-autoconfigure",
+    "description": "Activates authenticated business identity propagation when an application supplies a provider.",
+    "signatures": [
+      "public FilterRegistrationBean<UniLogIdentityFilter> uniLogIdentityFilterRegistration( UniLogIdentityProvider identityProvider, ClientAddressResolver clientAddressResolver, AccessLogFailureHandler failureHandler, UniLogProperties properties)"
+    ],
+    "sourcePath": "unilog-spring-boot3-autoconfigure/src/main/java/dev/flyfish/unilog/spring/boot3/UniLogIdentityAutoConfiguration.java",
+    "sourceUrl": "https://github.com/wybaby168/UniLog/blob/main/unilog-spring-boot3-autoconfigure/src/main/java/dev/flyfish/unilog/spring/boot3/UniLogIdentityAutoConfiguration.java"
+  },
+  {
+    "name": "UniLogIdentityFilter",
+    "kind": "class",
+    "packageName": "dev.flyfish.unilog.spring.boot3",
+    "moduleName": "unilog-spring-boot3-autoconfigure",
+    "description": "Resolves the authenticated business identity and scopes it over downstream application logs. The provider runs at most once per Servlet request. Async and error redispatches reuse the immutable request attribute and reopen the MDC scope. Resolution is fail-open so identity infrastructure cannot replace a business response.",
+    "signatures": [
+      "public UniLogIdentityFilter(UniLogIdentityProvider identityProvider, ClientAddressResolver clientAddressResolver, AccessLogFailureHandler failureHandler)"
+    ],
+    "sourcePath": "unilog-spring-boot3-autoconfigure/src/main/java/dev/flyfish/unilog/spring/boot3/UniLogIdentityFilter.java",
+    "sourceUrl": "https://github.com/wybaby168/UniLog/blob/main/unilog-spring-boot3-autoconfigure/src/main/java/dev/flyfish/unilog/spring/boot3/UniLogIdentityFilter.java"
   },
   {
     "name": "UniLogProperties",

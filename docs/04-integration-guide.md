@@ -28,7 +28,7 @@ UniLog 2.x 已使用 `dev.flyfish` 正式坐标发布到 Maven Central。平台�
 Maven 默认可直接解析 Maven Central，无需增加仓库配置。受管网络可以将中央仓库代理到
 企业制品库，但应保持 `dev.flyfish` 坐标与原始签名不变。
 
-以下示例统一使用正式版本 `2.0.0`。
+以下示例统一使用正式版本 `2.1.0`。
 
 ## 2. Maven 接入
 
@@ -42,7 +42,7 @@ Maven 默认可直接解析 Maven Central，无需增加仓库配置。受管网
     <dependency>
       <groupId>dev.flyfish</groupId>
       <artifactId>unilog-bom</artifactId>
-      <version>2.0.0</version>
+      <version>2.1.0</version>
       <type>pom</type>
       <scope>import</scope>
     </dependency>
@@ -114,7 +114,7 @@ Spring Boot 3/4 + Logback：
 
 ```groovy
 dependencies {
-    implementation platform("dev.flyfish:unilog-bom:2.0.0")
+    implementation platform("dev.flyfish:unilog-bom:2.1.0")
     implementation "dev.flyfish:unilog-spring-boot3-starter-logback"
 }
 ```
@@ -127,7 +127,7 @@ configurations.configureEach {
 }
 
 dependencies {
-    implementation platform("dev.flyfish:unilog-bom:2.0.0")
+    implementation platform("dev.flyfish:unilog-bom:2.1.0")
     implementation "dev.flyfish:unilog-spring-boot3-starter-log4j2"
 }
 ```
@@ -259,6 +259,34 @@ public class OrderService {
 }
 ```
 
+如果项目已经使用 Lombok，可在应用仓库根目录加入：
+
+```properties
+config.stopBubbling = true
+lombok.log.custom.declaration = dev.flyfish.unilog.api.StructuredLogger dev.flyfish.unilog.api.UniLogs.getLogger(TYPE)(TOPIC)
+```
+
+随后使用 Lombok 官方 `@CustomLog`，无需手写字段：
+
+```java
+import lombok.CustomLog;
+
+@CustomLog
+@Service
+public class OrderService {
+    public void create(String orderId) {
+        log.info(
+            "order.created",
+            LogOutcome.SUCCESS,
+            LogFields.of("business.order.id", orderId)
+        );
+    }
+}
+```
+
+UniLog 的构建会真实编译这一用法。标准 Java 注解处理器不能向既有类注入字段，因此框架
+不提供一个无法在 javac、ECJ 和 IDE 间保证一致的独立 `@UniLog` 注解。
+
 ### 5.2 成功事件
 
 事件名使用稳定的小写点分格式，不要把订单号、用户 ID 等动态值拼入事件名：
@@ -333,14 +361,44 @@ auditLogger.log(
         .description("Grant finance-admin role")
         .reason(ticketNo)
         .changeSummary("grant role finance-admin")
+        .requestFields(LogFields.of(
+            "business.role.id", requestedRoleId
+        ))
+        .responseFields(LogFields.of(
+            "business.permission.changed", true
+        ))
         .build()
 );
 ```
 
-互联网应用应在认证完成后创建 `AuditContext`，把可信来源 IP、稳定用户 ID 和原始
-session ID 交给框架；session 会立即变为单向引用。通过 `openScope()` 包裹业务处理，
-并把同一上下文写入 `UniLogHttpAttributes.AUDIT_CONTEXT` 请求属性，application 与 access
-事件就能共享安全关联字段。
+`requestFields` 和 `responseFields` 只属于这一条具体业务审计事件。未调用时字段为空；
+access 不记录正文，框架也不安装全局请求/响应 Body 抓取器。调用方只能选择
+`business.*`、`application.*`、`labels.*` 标量，随后仍会经过长度、数量、单行化和
+敏感键掩码。身份证、手机号、Authorization、Cookie、令牌和原始报文不得作为快照字段。
+
+互联网应用注册一个 `UniLogIdentityProvider` Bean 后，UniLog 会在认证链之后解析稳定
+用户 ID，把 `user.id`、可信来源 IP、单向 session 引用和受控业务身份字段放入当前
+application 日志，并让最终 access 事件读取同一不可变上下文：
+
+```java
+@Bean
+UniLogIdentityProvider uniLogIdentityProvider(CurrentUserAccessor users) {
+    return request -> users.currentUser()
+        .map(user -> AuditContext.builder(
+                user.isAdministrator() ? "admin" : "user",
+                user.getStableUserId()
+            )
+            .sessionId(user.getSessionId())
+            .field("business.tenant.id", user.getTenantId())
+            .build())
+        .orElse(null);
+}
+```
+
+Provider 不应读取密码、令牌或原始 Body。可信来源 IP 由 UniLog HTTP 适配器覆盖，不能由
+业务代码伪造。具体审计事件可从
+`UniLogHttpAttributes.AUDIT_CONTEXT` 请求属性取得上下文并调用 `.context(auditContext)`，
+从而复用同一用户、IP、session 与业务身份字段。
 
 本地同步写入只能提高进程侧可靠性，不等于不可抵赖。提供一个
 `AppendOnlyAuditSink` Spring Bean 后，UniLog 会自动把安全处理后的 `AuditRecord`
@@ -383,7 +441,8 @@ flyfish:
 ```
 
 User-Agent 可能包含设备和隐私信息，默认不记录。UniLog 也不会记录请求体、响应体、
-完整查询串、Cookie 或认证凭据。
+完整查询串、Cookie 或认证凭据。业务审计所需的请求/响应快照必须由具体
+`AuditEvent.requestFields` / `responseFields` 显式选择，不能从 access 反推正文。
 
 ## 8. 请求与 Trace 关联
 

@@ -5,9 +5,9 @@
 [官方网站](https://uni-log.flyfish.group) ·
 [在线文档](https://uni-log.flyfish.group/docs) ·
 [Java API](https://uni-log.flyfish.group/api) ·
-[Maven Central](https://central.sonatype.com/artifact/dev.flyfish/unilog-bom/2.0.0)
+[Maven Central](https://central.sonatype.com/artifact/dev.flyfish/unilog-bom/2.1.0)
 
-[![Maven Central](https://img.shields.io/maven-central/v/dev.flyfish/unilog-core.svg?label=Maven%20Central)](https://central.sonatype.com/artifact/dev.flyfish/unilog-core/2.0.0)
+[![Maven Central](https://img.shields.io/maven-central/v/dev.flyfish/unilog-core.svg?label=Maven%20Central)](https://central.sonatype.com/artifact/dev.flyfish/unilog-core/2.1.0)
 
 **UniLog** 是面向企业级 Spring Boot 应用的统一日志框架。它通过一个 Starter
 收敛日志后端、结构化字段、请求关联、安全脱敏、文件滚动和采集规范，让业务团队
@@ -65,7 +65,7 @@ UniLog 负责应用侧“生成一致、可关联、可治理的日志”；采�
     <dependency>
       <groupId>dev.flyfish</groupId>
       <artifactId>unilog-bom</artifactId>
-      <version>2.0.0</version>
+      <version>2.1.0</version>
       <type>pom</type>
       <scope>import</scope>
     </dependency>
@@ -143,6 +143,24 @@ public void create(String orderId) {
 }
 ```
 
+使用 Lombok 时，在应用仓库根目录复制 UniLog 提供的 `lombok.config`，即可用官方
+`@CustomLog` 生成 `StructuredLogger log`：
+
+```java
+import lombok.CustomLog;
+
+@CustomLog
+public class OrderService {
+    public void create(String orderId) {
+        log.info(
+            "order.created",
+            LogOutcome.SUCCESS,
+            LogFields.of("business.order.id", orderId)
+        );
+    }
+}
+```
+
 异常只在处理边界记录一次：
 
 ```java
@@ -166,6 +184,9 @@ auditLogger.log(
         .description("Grant finance-admin role")
         .reason(ticketNo)
         .changeSummary("grant role finance-admin")
+        // 只有这条具体业务审计事件会记录下列请求/响应快照。
+        .requestFields(LogFields.of("business.role.id", requestedRoleId))
+        .responseFields(LogFields.of("business.permission.changed", true))
         .build()
 );
 ```
@@ -219,20 +240,21 @@ Java 8 运行时单独验证：
 
 ## 6. 上线前必须完成
 
-1. 从 Maven Central 导入并锁定 `dev.flyfish:unilog-bom:2.0.0`，禁止业务项目直接漂移子模块版本。
+1. 从 Maven Central 导入并锁定 `dev.flyfish:unilog-bom:2.1.0`，禁止业务项目直接漂移子模块版本。
 2. 根据真实峰值计算总容量上限；容量上限小于 186 天日志量时，会提前删除旧文件。
 3. 容器生产必须配置集中日志平台的 186 天生命周期，不把容器节点磁盘当长期留存介质。
 4. 审计日志必须进入独立索引、独立权限和不可变归档；同步本地文件不等于不可抵赖。
 5. Log4j2 项目必须彻底排除默认 Logback，启动时检测到双后端会直接失败。
-6. 生产禁止记录请求/响应正文、Cookie、Authorization、令牌、密码、身份证、银行卡等原始敏感值。
+6. 生产禁止记录原始请求/响应正文、Cookie、Authorization、令牌、密码、身份证、银行卡等敏感值；具体业务审计事件只能显式选择经过审批的标量快照字段。
 
 完整推广顺序见 [公司级推广治理](docs/11-company-rollout-governance.md)，技术验收见 [验收清单](docs/12-acceptance-checklist.md)。
 
 ## 7. 自动能力与范围边界
 
 - 自动 HTTP access 日志适配 Spring MVC Servlet 栈：Boot 2 使用 `javax.servlet`，Boot 3/4 使用 `jakarta.servlet`。
+- 应用提供一个 `UniLogIdentityProvider` Bean 后，认证用户的稳定 ID 会自动进入作用域内的 application、最终 access 和使用同一上下文的 audit 事件；租户等强业务身份字段使用受控命名空间。
 - WebFlux、网关自定义 Netty 管线、消息消费、批处理和定时任务仍可直接使用 `unilog-core`，但不会自动生成 Servlet access 事件；应在各自处理边界显式记录完成事件。
-- 框架不记录请求体、响应体、SQL 参数、完整查询串或认证凭据；确有审计需求时，应先完成字段级数据分级、脱敏和审批。
+- access 永远只记录访问元数据，不记录请求体或响应体。只有具体 `AuditEvent` 显式调用 `requestFields` / `responseFields` 时才会保留经过字段级数据分级、脱敏和审批的业务快照；框架没有全局 Body 抓取器。
 - 本地文件的 `totalSizeCap` 优先保护磁盘。当容量不足以容纳 186 天数据时，旧文件会早于 186 天删除；严格留存必须由 Elasticsearch/OpenSearch 生命周期和归档存储共同保证。
 - `mvnw`/`mvnw.cmd` 是安全启动器，调用已安装且受信任的 Maven，不会自动下载 Maven Wrapper 二进制。CI 或开发机需预装 Maven 3.8.6+。
 
