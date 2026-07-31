@@ -1,5 +1,5 @@
-// Demonstrates Java 17, Spring Boot 3/4, and Logback dependency wiring.
+// Demonstrates Java 17, Spring Boot 3.5, and Logback dependency wiring.
 dependencies {
-    implementation platform("dev.flyfish:unilog-bom:2.1.0")
+    implementation platform("dev.flyfish:unilog-bom:2.2.0")
     implementation "dev.flyfish:unilog-spring-boot3-starter-logback"
 }

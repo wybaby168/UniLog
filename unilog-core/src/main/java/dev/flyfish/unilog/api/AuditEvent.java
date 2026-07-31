@@ -84,6 +84,34 @@ public final class AuditEvent {
     }
 
     /**
+     * Creates a builder using an application-owned type-safe event catalog.
+     *
+     * @param action stable audit action catalog entry
+     * @return a new builder
+     */
+    public static Builder builder(LogEventName action) {
+        if (action == null) {
+            throw new IllegalArgumentException("action must not be null");
+        }
+        return builder(action.value());
+    }
+
+    /**
+     * Creates a builder for a standard audit action and applies its ECS taxonomy defaults.
+     *
+     * @param action standard audit action
+     * @return a new builder with category and type selected
+     */
+    public static Builder builder(StandardAuditAction action) {
+        if (action == null) {
+            throw new IllegalArgumentException("action must not be null");
+        }
+        return builder(action.value())
+            .category(action.category())
+            .type(action.type());
+    }
+
+    /**
      * @return stable caller-supplied or generated event identifier
      */
     public String getEventId() {
@@ -327,6 +355,19 @@ public final class AuditEvent {
         }
 
         /**
+         * Selects an ECS event category without a raw string.
+         *
+         * @param value ECS category
+         * @return this builder
+         */
+        public Builder category(AuditCategory value) {
+            if (value == null) {
+                throw new IllegalArgumentException("audit category must not be null");
+            }
+            return category(value.ecsValue());
+        }
+
+        /**
          * Selects an ECS event type.
          *
          * @param value ECS type
@@ -335,6 +376,19 @@ public final class AuditEvent {
         public Builder type(String value) {
             this.type = value;
             return this;
+        }
+
+        /**
+         * Selects an ECS event type without a raw string.
+         *
+         * @param value ECS type
+         * @return this builder
+         */
+        public Builder type(AuditType value) {
+            if (value == null) {
+                throw new IllegalArgumentException("audit type must not be null");
+            }
+            return type(value.ecsValue());
         }
 
         /**
@@ -360,6 +414,20 @@ public final class AuditEvent {
             this.actorType = actorType;
             this.actorId = actorId;
             return this;
+        }
+
+        /**
+         * Identifies the principal using a common type-safe actor classification.
+         *
+         * @param actorType common actor classification
+         * @param actorId stable actor identifier
+         * @return this builder
+         */
+        public Builder actor(AuditActorType actorType, String actorId) {
+            if (actorType == null) {
+                throw new IllegalArgumentException("actorType must not be null");
+            }
+            return actor(actorType.value(), actorId);
         }
 
         /**

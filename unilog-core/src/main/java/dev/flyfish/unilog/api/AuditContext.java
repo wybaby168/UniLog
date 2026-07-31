@@ -56,6 +56,20 @@ public final class AuditContext {
     }
 
     /**
+     * Starts a context using a common type-safe actor classification.
+     *
+     * @param actorType common actor classification
+     * @param actorId stable non-secret actor identifier
+     * @return context builder
+     */
+    public static Builder builder(AuditActorType actorType, String actorId) {
+        if (actorType == null) {
+            throw new IllegalArgumentException("actorType must not be null");
+        }
+        return builder(actorType.value(), actorId);
+    }
+
+    /**
      * Produces a one-way correlation reference without retaining the raw session identifier.
      *
      * @param rawSessionId existing session identifier
@@ -276,6 +290,20 @@ public final class AuditContext {
             }
             identityFields.put(key, requiredSingleLine("identity field " + key, value, 256));
             return this;
+        }
+
+        /**
+         * Adds one stable, non-secret identity field using a type-safe catalog entry.
+         *
+         * @param key governed field catalog entry
+         * @param value stable single-line value
+         * @return this builder
+         */
+        public Builder field(LogFieldName key, String value) {
+            if (key == null) {
+                throw new IllegalArgumentException("identity field key must not be null");
+            }
+            return field(key.value(), value);
         }
 
         /**

@@ -5,9 +5,9 @@
 [官方网站](https://uni-log.flyfish.group) ·
 [在线文档](https://uni-log.flyfish.group/docs) ·
 [Java API](https://uni-log.flyfish.group/api) ·
-[Maven Central](https://central.sonatype.com/artifact/dev.flyfish/unilog-bom/2.1.0)
+[Maven Central](https://central.sonatype.com/artifact/dev.flyfish/unilog-bom/2.2.0)
 
-[![Maven Central](https://img.shields.io/maven-central/v/dev.flyfish/unilog-core.svg?label=Maven%20Central)](https://central.sonatype.com/artifact/dev.flyfish/unilog-core/2.1.0)
+[![Maven Central](https://img.shields.io/maven-central/v/dev.flyfish/unilog-core.svg?label=Maven%20Central)](https://central.sonatype.com/artifact/dev.flyfish/unilog-core/2.2.0)
 
 **UniLog** 是面向企业级 Spring Boot 应用的统一日志框架。它通过一个 Starter
 收敛日志后端、结构化字段、请求关联、安全脱敏、文件滚动和采集规范，让业务团队
@@ -57,7 +57,16 @@ UniLog 负责应用侧“生成一致、可关联、可治理的日志”；采�
 
 ## 2. 五分钟接入
 
-从 Maven Central 导入 BOM：
+先选择与你的项目完全一致的独立指南：
+
+| 运行基线 | Logback | Log4j2 |
+|---|---|---|
+| Java 8 + Spring Boot 2.7 | [接入步骤](docs/04a-spring-boot-2-logback.md) | [接入步骤](docs/04b-spring-boot-2-log4j2.md) |
+| Java 17+ + Spring Boot 3.5 | [接入步骤](docs/04c-spring-boot-3-logback.md) | [接入步骤](docs/04d-spring-boot-3-log4j2.md) |
+| Java 17+ + Spring Boot 4.1 | [接入步骤](docs/04e-spring-boot-4-logback.md) | [接入步骤](docs/04f-spring-boot-4-log4j2.md) |
+
+每条路线都包含 Maven、Gradle、`application.yml`、Lombok 根目录文件位置、依赖树检查
+和完整示例。公共第一步是从 Maven Central 导入 BOM：
 
 ```xml
 <dependencyManagement>
@@ -65,7 +74,7 @@ UniLog 负责应用侧“生成一致、可关联、可治理的日志”；采�
     <dependency>
       <groupId>dev.flyfish</groupId>
       <artifactId>unilog-bom</artifactId>
-      <version>2.1.0</version>
+      <version>2.2.0</version>
       <type>pom</type>
       <scope>import</scope>
     </dependency>
@@ -73,27 +82,7 @@ UniLog 负责应用侧“生成一致、可关联、可治理的日志”；采�
 </dependencyManagement>
 ```
 
-### Java 8 / Spring Boot 2.7 / Logback
-
-```xml
-<dependency>
-  <groupId>dev.flyfish</groupId>
-  <artifactId>unilog-spring-boot2-starter-logback</artifactId>
-</dependency>
-```
-
-### Java 8 / Spring Boot 2.7 / Log4j2
-
-先从所有 Spring Boot starter 中排除 `spring-boot-starter-logging`，再引入：
-
-```xml
-<dependency>
-  <groupId>dev.flyfish</groupId>
-  <artifactId>unilog-spring-boot2-starter-log4j2</artifactId>
-</dependency>
-```
-
-### Java 17+ / Spring Boot 3 或 4 / Logback
+然后只增加所选路线对应的一个 Starter。以 Spring Boot 3 + Logback 为例：
 
 ```xml
 <dependency>
@@ -102,16 +91,7 @@ UniLog 负责应用侧“生成一致、可关联、可治理的日志”；采�
 </dependency>
 ```
 
-### Java 17+ / Spring Boot 3 或 4 / Log4j2
-
-```xml
-<dependency>
-  <groupId>dev.flyfish</groupId>
-  <artifactId>unilog-spring-boot3-starter-log4j2</artifactId>
-</dependency>
-```
-
-最小配置：
+在 `src/main/resources/application.yml` 写入：
 
 ```yaml
 spring:
@@ -125,71 +105,65 @@ flyfish:
     retention-days: 186
 ```
 
-业务日志：
+在业务源码包建立自己的日志目录，事件、字段和错误码只定义一次：
 
 ```java
-private final StructuredLogger log;
+public final class OrderLogCatalog {
+    public enum Event implements LogEventName {
+        ORDER_CREATED("order.created"),
+        ORDER_CREATION_FAILED("order.creation.failed");
 
-public OrderService(StructuredLoggerFactory factory) {
-    this.log = factory.getLogger(OrderService.class);
-}
+        private final String value;
+        Event(String value) { this.value = value; }
+        public String value() { return value; }
+    }
 
-public void create(String orderId) {
-    log.info(
-        "order.created",
-        LogOutcome.SUCCESS,
-        LogFields.of("business.order.id", orderId, "business.channel", "web")
-    );
-}
-```
+    public enum Field implements LogFieldName {
+        ORDER_ID("business.order.id");
 
-使用 Lombok 时，在应用仓库根目录复制 UniLog 提供的 `lombok.config`，即可用官方
-`@CustomLog` 生成 `StructuredLogger log`：
+        private final String value;
+        Field(String value) { this.value = value; }
+        public String value() { return value; }
+    }
 
-```java
-import lombok.CustomLog;
+    public enum Error implements LogErrorCode {
+        ORDER_CREATION_FAILED("ORDER-1007");
 
-@CustomLog
-public class OrderService {
-    public void create(String orderId) {
-        log.info(
-            "order.created",
-            LogOutcome.SUCCESS,
-            LogFields.of("business.order.id", orderId)
-        );
+        private final String value;
+        Error(String value) { this.value = value; }
+        public String value() { return value; }
     }
 }
 ```
 
-异常只在处理边界记录一次：
+使用类型安全目录记录业务日志：
 
 ```java
-log.error(
-    "order.creation.failed",
-    "ORDER-1007",
-    LogFields.of("business.order.id", orderId),
-    exception
+log.info(
+    OrderLogCatalog.Event.ORDER_CREATED,
+    LogOutcome.SUCCESS,
+    LogFields.of(
+        OrderLogCatalog.Field.ORDER_ID, orderId,
+        CommonLogField.LABELS_CHANNEL, "web"
+    )
 );
 ```
 
-审计日志：
+框架内置通用审计动作和分类，标准权限动作无需再写字符串：
 
 ```java
-auditLogger.log(
-    AuditEvent.builder("permission.granted")
-        .category("iam")
-        .outcome(LogOutcome.SUCCESS)
-        .actor("user", operatorId)
-        .target("role", "finance-admin")
-        .description("Grant finance-admin role")
-        .reason(ticketNo)
-        .changeSummary("grant role finance-admin")
-        // 只有这条具体业务审计事件会记录下列请求/响应快照。
-        .requestFields(LogFields.of("business.role.id", requestedRoleId))
-        .responseFields(LogFields.of("business.permission.changed", true))
-        .build()
-);
+auditLogger.log(AuditEvent.builder(StandardAuditAction.PERMISSION_GRANTED)
+    .outcome(LogOutcome.SUCCESS)
+    .actor(AuditActorType.ADMIN, operatorId)
+    .target("role", "finance-admin")
+    .description("Grant finance-admin role")
+    .reason(ticketNo)
+    .build());
 ```
+
+使用 Lombok 时，`lombok.config` 必须与 `pom.xml` 或 `build.gradle` 同级，不能放进
+`src/main/resources`。完整文件树、依赖与 `@CustomLog` 示例见
+[业务日志目录、Lombok 与审计接入](docs/04g-business-catalog-and-lombok.md)。
 
 ## 3. 模式选择
 
@@ -240,7 +214,7 @@ Java 8 运行时单独验证：
 
 ## 6. 上线前必须完成
 
-1. 从 Maven Central 导入并锁定 `dev.flyfish:unilog-bom:2.1.0`，禁止业务项目直接漂移子模块版本。
+1. 从 Maven Central 导入并锁定 `dev.flyfish:unilog-bom:2.2.0`，禁止业务项目直接漂移子模块版本。
 2. 根据真实峰值计算总容量上限；容量上限小于 186 天日志量时，会提前删除旧文件。
 3. 容器生产必须配置集中日志平台的 186 天生命周期，不把容器节点磁盘当长期留存介质。
 4. 审计日志必须进入独立索引、独立权限和不可变归档；同步本地文件不等于不可抵赖。
@@ -266,7 +240,8 @@ Java 8 运行时单独验证：
 | [架构与兼容矩阵](docs/01-architecture-and-compatibility.md) | 模块边界、Java/Spring Boot/Servlet 兼容关系 |
 | [日志输出规范](docs/02-log-standard.md) | JSON 格式、事件名、字段与示例 |
 | [级别与粒度](docs/03-level-and-granularity.md) | TRACE/DEBUG/INFO/WARN/ERROR 使用边界 |
-| [接入指南](docs/04-integration-guide.md) | Maven、Gradle、配置和业务代码接入 |
+| [接入路线选择](docs/04-integration-guide.md) | 按 Boot 版本和日志后端选择独立指南 |
+| [业务目录与 Lombok](docs/04g-business-catalog-and-lombok.md) | 类型安全常量、根目录配置、身份与审计 |
 | [完整配置参考](docs/13-configuration-reference.md) | 全量配置项、优先级、环境模板和文件布局 |
 | [运维与留存](docs/05-operations-and-retention.md) | 186 天、容量、滚动、采集与故障处理 |
 | [安全与审计](docs/06-security-and-audit.md) | 敏感数据、日志注入、审计事件与权限 |

@@ -26,9 +26,37 @@ class LogFieldsTest {
     }
 
     @Test
+    void acceptsTypeSafeFieldCatalogs() {
+        LogFields fields = LogFields.of(
+            OrderField.ORDER_ID, "O-1",
+            CommonLogField.LABELS_CHANNEL, "web"
+        );
+
+        assertEquals("O-1", fields.asMap().get("business.order.id"));
+        assertEquals("web", fields.asMap().get("labels.channel"));
+        assertThrows(IllegalArgumentException.class,
+            () -> LogFields.builder().put((LogFieldName) null, "bad"));
+    }
+
+    @Test
     void rejectsFrameworkOwnedFields() {
         assertThrows(IllegalArgumentException.class, () -> LogFields.of("event.action", "spoof"));
         assertThrows(IllegalArgumentException.class, () -> LogFields.of("request.id", "spoof"));
         assertThrows(IllegalArgumentException.class, () -> LogFields.of("UpperCase", "bad"));
+    }
+
+    private enum OrderField implements LogFieldName {
+        ORDER_ID("business.order.id");
+
+        private final String value;
+
+        OrderField(String value) {
+            this.value = value;
+        }
+
+        @Override
+        public String value() {
+            return value;
+        }
     }
 }

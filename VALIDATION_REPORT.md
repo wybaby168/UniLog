@@ -1,38 +1,45 @@
-# UniLog 2.1.0 验证报告
+# UniLog 2.2.0 验证报告
 
 生成日期：2026-07-31
-发布分支：`feature/identity-http-capture`
-交付类型：UniLog 2.1 身份传播与业务审计快照升级
+发布分支：`feature/quickstart-catalog`
+交付类型：UniLog 2.2 类型安全日志目录与分框架接入指南升级
 
 ## 1. 本环境已执行的门禁
 
 执行命令：
 
 ```bash
-PYTHONPATH=/private/tmp/unilog-jsonschema bash scripts/verify-distribution.sh
+env PATH=/private/tmp/unilog-verify-venv/bin:$PATH \
+  bash scripts/verify-distribution.sh
 JAVA_HOME=/Library/Java/JavaVirtualMachines/graalvm-21.jdk/Contents/Home \
   ./mvnw -B -ntp clean verify
 JAVA_HOME=/Library/Java/JavaVirtualMachines/graalvm-21.jdk/Contents/Home \
   ./mvnw -B -ntp -Prelease -Dgpg.skip=true -DskipTests clean verify
 JAVA_HOME=/Library/Java/JavaVirtualMachines/jdk-1.8.jdk/Contents/Home \
   bash scripts/build-legacy-java8.sh
+JAVA8_HOME=/Library/Java/JavaVirtualMachines/jdk-1.8.jdk/Contents/Home \
+JAVA17_HOME=/Library/Java/JavaVirtualMachines/graalvm-21.jdk/Contents/Home \
+  bash scripts/smoke-examples.sh
 cd website && npm test
 git diff --check
 ```
 
 最终结果：
 
-- **98 个生产 Java 文件**和 **197 个可注释文件**通过架构与文档检查；包结构、
+- **112 个生产 Java 文件**和 **211 个可注释文件**通过架构与文档检查；包结构、
   Maven 模块、XML、JSON、YAML、Schema、滚动策略、双后端配置和示例约束：
-  **68 项通过，0 项失败**。
+  **80 项通过，0 项失败**。
 - 3 条 NDJSON 样例全部通过 JSON Schema 校验。
 - 示例源码敏感日志扫描：**0 个问题**。
-- JDK 21 完整 Maven Reactor：**18/18 模块构建成功**；核心 45 个、Boot 2 适配层
-  5 个、Boot 3/4 适配层 5 个测试通过。
-- 原生 JDK 8 完整构建：**18/18 模块构建成功**，六个示例均完成真实框架上下文测试。
+- JDK 21 完整 Maven Reactor：**18/18 模块构建成功，68 项测试通过**；其中核心
+  **48 项**，Boot 2 与 Boot 3/4 自动配置各 **5 项**。
+- 原生 JDK 8 Legacy Reactor：**9/9 模块构建成功**，核心、Boot 2 两 Starter 与两个
+  Java 8 示例均在 `1.8.0_441` 上通过。
 - Release profile（本机跳过 GPG 交互签名）：**18/18 模块成功**，全部公开组件均生成
   主构件、源码包和 Javadoc 包。
 - 官网生产构建及 3 个渲染回归测试：**全部通过**。
+- 六套示例完成真实 HTTP 冒烟；每套都产生 application、access、audit 和异常事件，
+  审计强制字段与单行 JSON 校验通过。
 - `git diff --check`：通过，无尾随空格和补丁空白错误。
 - Logback、Log4j2 的 `local`、`console`、`file`、`both` 共 8 套配置均通过 XML 与关键语义检查。
 - Maven Central 发布配置：**11 个公开组件**，6 个示例和聚合模块明确排除。正式
@@ -44,7 +51,7 @@ git diff --check
 
 | 模块 | 目标 Java | 编译结果 | class major |
 |---|---:|---|---:|
-| `unilog-core` | 8 | 71 个 class 通过 | 52 |
+| `unilog-core` | 8 | 79 个 class 通过 | 52 |
 | `unilog-logback-support` | 8 | 通过 | 52 |
 | `unilog-log4j2-support` | 8 | 通过 | 52 |
 | Spring Boot 2 适配层 | 8 | 12 个 class 通过 | 52 |
@@ -68,6 +75,10 @@ git diff --check
 - 只有具体 `AuditEvent` 显式调用 `requestFields` / `responseFields` 才产生经过字段级
   分级、脱敏和白名单约束的业务快照；
 - Lombok `@CustomLog` 真实注解处理器生成 `StructuredLogger log` 并通过编译及运行测试。
+- `LogEventName`、`LogFieldName`、`LogErrorCode` 类型安全目录重载在 Java 8 与
+  Java 17+ 运行时均保持一致；
+- `StandardAuditAction` 全量动作都能构建合法 ECS category/type，公共 actor、字段和
+  审计分类枚举仍经过原有运行时校验。
 
 ## 3. 架构与安全门禁
 
@@ -100,7 +111,7 @@ git diff --check
 |---|---:|---|
 | 完整 `clean verify` | 21 | 18/18 模块成功 |
 | Release profile（跳过本机 GPG 交互） | 21 | 18/18 模块、sources、Javadoc 成功 |
-| Legacy Reactor | 8u441 | 18/18 模块成功 |
+| Legacy Reactor | 8u441 | 9/9 Legacy 模块成功 |
 | 官网生产构建与渲染测试 | Node.js | 构建成功，3/3 测试通过 |
 | Java 8 + Boot 2 + Logback | 8u441 | 真实框架上下文测试通过 |
 | Java 8 + Boot 2 + Log4j2 | 8u441 | 真实框架上下文测试通过 |
@@ -108,6 +119,7 @@ git diff --check
 | Java 17 + Boot 3 + Log4j2 | 21 | 真实框架上下文测试通过 |
 | Java 17 + Boot 4 + Logback | 21 | 真实框架上下文测试通过 |
 | Java 17 + Boot 4 + Log4j2 | 21 | 真实框架上下文测试通过 |
+| 六套 HTTP/NDJSON 冒烟 | 8u441 / 21 | 6/6 健康、业务、异步、审计、异常路径通过 |
 
 此前 2.0.0 验证过程中发现并修正了两个真实依赖问题：
 
@@ -132,7 +144,8 @@ git diff --check
 
 ## 7. 结论
 
-该发布分支已达到**用户身份自动传播、access 元数据最小化、具体业务审计按事件显式选择
-请求/响应字段、敏感字段治理、Lombok 兼容、Java 8/17 字节码目标、双日志后端、
-append-only 存储入口、Central 发布构件与六套示例验证完整**的发布状态。滚动压力、
-集中采集和真实 WORM 供应商适配仍应在实际部署环境中完成验收。
+该发布分支已达到**类型安全业务日志目录、标准审计常量、用户身份自动传播、access
+元数据最小化、具体业务审计按事件显式选择请求/响应字段、Lombok 根目录实操配置、
+六条独立框架接入路线、Java 8/17 字节码目标、双日志后端、Central 发布构件与六套
+示例端到端验证完整**的发布状态。滚动压力、集中采集和真实 WORM 供应商适配仍应在
+实际部署环境中完成验收。

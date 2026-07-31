@@ -21,7 +21,7 @@ class AuditContextTest {
     @Test
     void hashesRawSessionAndNeverRetainsIt() {
         String rawSession = "high-entropy-session-value";
-        AuditContext context = AuditContext.builder("user", "U-100")
+        AuditContext context = AuditContext.builder(AuditActorType.USER, "U-100")
             .sourceAddress("203.0.113.10")
             .sessionId(rawSession)
             .build();
@@ -52,9 +52,9 @@ class AuditContextTest {
 
     @Test
     void copiesIdentityFieldsWhenTransportReplacesSourceAddress() {
-        AuditContext original = AuditContext.builder("admin", "A-100")
+        AuditContext original = AuditContext.builder(AuditActorType.ADMIN, "A-100")
             .sourceAddress("192.0.2.1")
-            .field("business.tenant.id", "T-200")
+            .field(CommonLogField.BUSINESS_TENANT_ID, "T-200")
             .build();
 
         AuditContext resolved = original.withSourceAddress("203.0.113.10");
