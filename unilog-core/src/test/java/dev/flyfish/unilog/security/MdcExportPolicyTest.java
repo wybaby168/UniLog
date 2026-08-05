@@ -26,11 +26,13 @@ class MdcExportPolicyTest {
         Map<String, Object> input = new LinkedHashMap<String, Object>();
         input.put("business.order.id", "O-100");
         input.put("third.party.context", "must-not-leak");
+        input.put("unilog.local.duration", "47ms");
 
         Map<String, String> selected = policy.select(input);
 
         assertEquals("O-100", selected.get("business.order.id"));
         assertFalse(selected.containsKey("third.party.context"));
+        assertFalse(selected.containsKey("unilog.local.duration"));
     }
 
 

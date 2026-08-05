@@ -8,11 +8,17 @@
 
 检查：
 
-1. `flyfish.unilog.mode` 是否为 `console/file/both`；
+1. `flyfish.unilog.mode` 是否为 `console/file/both`；`local` 按设计输出 APP/HTTP/AUDIT 紧凑文本；
 2. 是否存在业务自定义 `logging.config`；
 3. 是否错误设置 `force-config=false`；
 4. ECS encoder/layout 是否在 classpath；
 5. 启动参数是否覆盖 `logging.config`。
+
+## 本地控制台全是 JSON，难以直接排查
+
+将本地运行脚本中的 `flyfish.unilog.mode` 或 `FLYFISH_UNILOG_MODE` 改为 `local`。
+`console` 是面向容器日志采集的生产 ECS NDJSON 模式，不是本地友好模式。
+不要通过修改业务日志调用来解决展示问题。
 
 ## 文件没有滚动
 

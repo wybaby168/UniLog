@@ -2,13 +2,25 @@
 <!-- Configures UniLog Log4j2 output for local mode. -->
 <Configuration status="WARN">
     <Appenders>
-        <Console name="LOCAL_CONSOLE" target="SYSTEM_OUT">
-            <PatternLayout charset="UTF-8" pattern="%d{yyyy-MM-dd'T'HH:mm:ss.SSSXXX} %-5p [%t] %c{1.} request=%X{request.id} trace=%X{trace.id} event=%X{event.action} outcome=%X{event.outcome} error=%X{error.code} - %m%n%throwable"/>
+        <Console name="APP_CONSOLE" target="SYSTEM_OUT">
+            <PatternLayout charset="UTF-8" pattern="%d{HH:mm:ss.SSS} %-5p ${sys:ULOG_SERVICE_NAME:-unknown-service} APP %c{1.} - %m%notEmpty{ %X{event.outcome}}%notEmpty{ error=%X{error.code}}%notEmpty{ user=%X{user.id}}%notEmpty{ req=%X{request.id}}%n%throwable"/>
+        </Console>
+        <Console name="HTTP_CONSOLE" target="SYSTEM_OUT">
+            <PatternLayout charset="UTF-8" pattern="%d{HH:mm:ss.SSS} INFO  ${sys:ULOG_SERVICE_NAME:-unknown-service} HTTP %X{http.request.method} %X{url.path} -&gt; %X{http.response.status_code} %X{unilog.local.duration} %X{event.outcome}%notEmpty{ user=%X{user.id}}%notEmpty{ req=%X{request.id}}%n"/>
+        </Console>
+        <Console name="AUDIT_CONSOLE" target="SYSTEM_OUT">
+            <PatternLayout charset="UTF-8" pattern="%d{HH:mm:ss.SSS} AUDIT ${sys:ULOG_SERVICE_NAME:-unknown-service} %X{event.action} %X{event.outcome} %X{audit.actor.type}=%X{audit.actor.id}%notEmpty{ target=%X{audit.target.id}}%notEmpty{ req=%X{request.id}}%notEmpty{ - %X{audit.description}}%n"/>
         </Console>
     </Appenders>
     <Loggers>
+        <Logger name="UNILOG_ACCESS" level="info" additivity="false">
+            <AppenderRef ref="HTTP_CONSOLE"/>
+        </Logger>
+        <Logger name="UNILOG_AUDIT" level="info" additivity="false">
+            <AppenderRef ref="AUDIT_CONSOLE"/>
+        </Logger>
         <Root level="${sys:ULOG_ROOT_LEVEL:-info}">
-            <AppenderRef ref="LOCAL_CONSOLE"/>
+            <AppenderRef ref="APP_CONSOLE"/>
         </Root>
     </Loggers>
 </Configuration>
