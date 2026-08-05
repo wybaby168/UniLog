@@ -11,7 +11,7 @@
     <dependency>
       <groupId>dev.flyfish</groupId>
       <artifactId>unilog-bom</artifactId>
-      <version>2.2.0</version>
+      <version>2.2.1</version>
       <type>pom</type>
       <scope>import</scope>
     </dependency>
@@ -47,7 +47,7 @@ configurations.configureEach {
 }
 
 dependencies {
-    implementation platform("dev.flyfish:unilog-bom:2.2.0")
+    implementation platform("dev.flyfish:unilog-bom:2.2.1")
     implementation "dev.flyfish:unilog-spring-boot3-starter-log4j2"
 }
 ```

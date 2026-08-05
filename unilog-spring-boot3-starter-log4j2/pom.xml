@@ -7,7 +7,7 @@
     <parent>
         <groupId>dev.flyfish</groupId>
         <artifactId>unilog-parent</artifactId>
-        <version>2.2.0</version>
+        <version>2.2.1</version>
     </parent>
     <artifactId>unilog-spring-boot3-starter-log4j2</artifactId>
     <name>UniLog Spring Boot 3/4 Log4j2 Starter</name>
