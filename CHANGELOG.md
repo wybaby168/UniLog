@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- Reworked `LOCAL` output into compact APP, HTTP, and AUDIT views with matching Logback and
+  Log4j2 semantics, including HTTP status, millisecond duration, outcome, user, and request ID.
+- Kept production ECS JSON unchanged and added backend-level regression tests for the real local
+  configuration resources on Java 8 and newer runtimes.
+
 ## 2.2.0 - 2026-07-31
 
 - Added type-safe `LogEventName`, `LogFieldName`, and `LogErrorCode` contracts while preserving

@@ -105,6 +105,9 @@ flyfish:
     retention-days: 186
 ```
 
+本地开发将 `mode` 设为 `local`，控制台会按 APP / HTTP / AUDIT 输出紧凑文本；
+生产的 `console`、`file` 和 `both` 仍输出完整 ECS JSON。
+
 在业务源码包建立自己的日志目录，事件、字段和错误码只定义一次：
 
 ```java

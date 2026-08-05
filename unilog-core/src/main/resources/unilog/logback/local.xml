@@ -2,14 +2,39 @@
 <!-- Configures UniLog Logback output for local mode. -->
 <configuration scan="false">
     <property name="ROOT_LEVEL" value="${ULOG_ROOT_LEVEL:-INFO}"/>
-    <appender name="LOCAL_CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
+    <property name="SERVICE_NAME" value="${ULOG_SERVICE_NAME:-unknown-service}"/>
+
+    <appender name="APP_CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
         <target>System.out</target>
         <encoder class="ch.qos.logback.classic.encoder.PatternLayoutEncoder">
             <charset>UTF-8</charset>
-            <pattern>%d{yyyy-MM-dd'T'HH:mm:ss.SSSXXX} %-5level [%thread] %logger{40} request=%X{request.id} trace=%X{trace.id} event=%X{event.action} outcome=%X{event.outcome} error=%X{error.code} - %msg%n%ex</pattern>
+            <pattern>%d{HH:mm:ss.SSS} %-5level ${SERVICE_NAME} APP %logger{28} - %msg%replace(%X{event.outcome}){'^(.+)$',' $1'}%replace(%X{error.code}){'^(.+)$',' error=$1'}%replace(%X{user.id}){'^(.+)$',' user=$1'}%replace(%X{request.id}){'^(.+)$',' req=$1'}%n%ex</pattern>
         </encoder>
     </appender>
+
+    <appender name="HTTP_CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
+        <target>System.out</target>
+        <encoder class="ch.qos.logback.classic.encoder.PatternLayoutEncoder">
+            <charset>UTF-8</charset>
+            <pattern>%d{HH:mm:ss.SSS} INFO  ${SERVICE_NAME} HTTP %X{http.request.method} %X{url.path} -&gt; %X{http.response.status_code} %X{unilog.local.duration} %X{event.outcome}%replace(%X{user.id}){'^(.+)$',' user=$1'}%replace(%X{request.id}){'^(.+)$',' req=$1'}%n</pattern>
+        </encoder>
+    </appender>
+
+    <appender name="AUDIT_CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
+        <target>System.out</target>
+        <encoder class="ch.qos.logback.classic.encoder.PatternLayoutEncoder">
+            <charset>UTF-8</charset>
+            <pattern>%d{HH:mm:ss.SSS} AUDIT ${SERVICE_NAME} %X{event.action} %X{event.outcome} %X{audit.actor.type}=%X{audit.actor.id}%replace(%X{audit.target.id}){'^(.+)$',' target=$1'}%replace(%X{request.id}){'^(.+)$',' req=$1'}%replace(%X{audit.description}){'^(.+)$',' - $1'}%n</pattern>
+        </encoder>
+    </appender>
+
+    <logger name="UNILOG_ACCESS" level="INFO" additivity="false">
+        <appender-ref ref="HTTP_CONSOLE"/>
+    </logger>
+    <logger name="UNILOG_AUDIT" level="INFO" additivity="false">
+        <appender-ref ref="AUDIT_CONSOLE"/>
+    </logger>
     <root level="${ROOT_LEVEL}">
-        <appender-ref ref="LOCAL_CONSOLE"/>
+        <appender-ref ref="APP_CONSOLE"/>
     </root>
 </configuration>

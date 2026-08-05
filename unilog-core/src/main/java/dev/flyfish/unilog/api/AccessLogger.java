@@ -26,6 +26,8 @@ import java.util.LinkedHashMap;
  * whether an already completed business response must be protected from logging failures.</p>
  */
 public final class AccessLogger implements AccessLogPublisher {
+    private static final String FIELD_LOCAL_DURATION = "unilog.local.duration";
+
     private final Logger delegate;
     private final LogSanitizer sanitizer;
 
@@ -67,6 +69,7 @@ public final class AccessLogger implements AccessLogPublisher {
         fields.put("event.type", "access");
         fields.put("event.outcome", outcome(event));
         fields.put("event.duration", event.getDurationNanos());
+        fields.put(FIELD_LOCAL_DURATION, localDuration(event.getDurationNanos()));
         fields.put("http.request.method", event.getMethod());
         fields.put("http.response.status_code", effectiveStatus(event));
         fields.put("http.route", event.getRoute());
@@ -105,5 +108,12 @@ public final class AccessLogger implements AccessLogPublisher {
         return effectiveStatus(event) < 400
             ? LogOutcome.SUCCESS.ecsValue()
             : LogOutcome.FAILURE.ecsValue();
+    }
+
+    private String localDuration(long durationNanos) {
+        if (durationNanos < 1_000_000L) {
+            return "<1ms";
+        }
+        return (durationNanos / 1_000_000L) + "ms";
     }
 }

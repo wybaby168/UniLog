@@ -60,6 +60,41 @@ export FLYFISH_UNILOG_SERVICE_VERSION=2026.07.30
 为保证 stdout 的 NDJSON 纯度，`CONSOLE`、`FILE` 和 `BOTH` 模式会自动关闭 Spring Boot
 ASCII Banner；`LOCAL` 模式保留开发者可读的默认行为。
 
+#### LOCAL 人工排障视图
+
+`LOCAL` 不是简化版 JSON，而是面向开发者的紧凑文本展示层。Logback 与
+Log4j2 使用同一语义，并将三类事件分开展示：
+
+```text
+22:43:01.126 INFO  oac-data HTTP GET /data/users -> 200 47ms success req=7a4991c8...
+22:26:59.714 AUDIT oac-auth authentication.succeeded success user=U-100 req=28f34a91... - User authentication succeeded
+22:27:33.402 ERROR oac-data APP d.f.o.d.UserService - user.load.failed failure error=DATA-1007 req=5323bb6e...
+```
+
+- `APP` 保留级别、服务名、logger、事件名、结果、错误码、用户和 Request ID；
+- `HTTP` 直接展示 method、path、status、毫秒耗时、结果、用户和 Request ID；
+- `AUDIT` 直接展示 action、outcome、actor、target、Request ID 和审计描述；
+- 异常首行保持紧凑，后续仍输出完整堆栈，不牺牲排障信息。
+
+本地脚本应显式选择 `local`，而不是 `console`：
+
+```yaml
+flyfish:
+  unilog:
+    mode: local
+```
+
+或：
+
+```bash
+export FLYFISH_UNILOG_MODE=local
+```
+
+`CONSOLE`、`FILE` 和 `BOTH` 的 ECS JSON 编码、字段、三通道路由和安全白名单均不受
+`LOCAL` 展示层影响。HTTP 毫秒耗时是由 ECS `event.duration` 派生的本地展示值，
+不会作为额外字段进入生产 JSON。因此本地可读性的提升不会破坏日志平台解析、
+审计或原始字段完整性。
+
 ### 2.2 日志后端
 
 `backend=AUTO` 会根据 classpath 检测 Logback 或 Log4j2。生产通常保持 `AUTO` 即可，
