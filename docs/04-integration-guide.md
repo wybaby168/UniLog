@@ -43,12 +43,12 @@ Spring Boot 版本或日志后端的配置。
 
 ## 3. 版本和坐标规则
 
-当前功能版本为 `2.2.0`，统一使用：
+当前功能版本为 `2.2.1`，统一使用：
 
 ```text
 groupId: dev.flyfish
 BOM:     unilog-bom
-version: 2.2.0
+version: 2.2.1
 ```
 
 业务项目只在 BOM 写一次版本；Starter 不单独填写版本。不要混用不同版本的 BOM、

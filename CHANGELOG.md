@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 2.2.1 - 2026-08-05
+
 - Reworked `LOCAL` output into compact APP, HTTP, and AUDIT views with matching Logback and
   Log4j2 semantics, including HTTP status, millisecond duration, outcome, user, and request ID.
 - Kept production ECS JSON unchanged and added backend-level regression tests for the real local

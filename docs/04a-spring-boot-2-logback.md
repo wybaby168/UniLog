@@ -13,7 +13,7 @@
     <dependency>
       <groupId>dev.flyfish</groupId>
       <artifactId>unilog-bom</artifactId>
-      <version>2.2.0</version>
+      <version>2.2.1</version>
       <type>pom</type>
       <scope>import</scope>
     </dependency>
@@ -37,7 +37,7 @@ Logback 是 Spring Boot 2 Web Starter 的默认后端，不需要额外引入
 
 ```groovy
 dependencies {
-    implementation platform("dev.flyfish:unilog-bom:2.2.0")
+    implementation platform("dev.flyfish:unilog-bom:2.2.1")
     implementation "dev.flyfish:unilog-spring-boot2-starter-logback"
 }
 ```

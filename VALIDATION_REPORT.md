@@ -1,8 +1,8 @@
-# UniLog 2.2.0 验证报告
+# UniLog 2.2.1 验证报告
 
-生成日期：2026-07-31
-发布分支：`feature/quickstart-catalog`
-交付类型：UniLog 2.2 类型安全日志目录与分框架接入指南升级
+生成日期：2026-08-05
+发布分支：`release/2.2.1`
+交付类型：UniLog 2.2.1 本地可读日志补丁版本
 
 ## 1. 本环境已执行的门禁
 
@@ -26,24 +26,25 @@ git diff --check
 
 最终结果：
 
-- **112 个生产 Java 文件**和 **211 个可注释文件**通过架构与文档检查；包结构、
+- **112 个生产 Java 文件**和 **213 个可注释文件**通过架构与文档检查；包结构、
   Maven 模块、XML、JSON、YAML、Schema、滚动策略、双后端配置和示例约束：
   **80 项通过，0 项失败**。
 - 3 条 NDJSON 样例全部通过 JSON Schema 校验。
 - 示例源码敏感日志扫描：**0 个问题**。
-- JDK 21 完整 Maven Reactor：**18/18 模块构建成功，68 项测试通过**；其中核心
-  **48 项**，Boot 2 与 Boot 3/4 自动配置各 **5 项**。
+- JDK 21 完整 Maven Reactor：**18/18 模块构建成功，71 项测试通过**；其中核心
+  **49 项**，Logback 与 Log4j2 真实 LOCAL 配置各 **1 项**，Boot 2 与 Boot 3/4
+  自动配置各 **5 项**。
 - 原生 JDK 8 Legacy Reactor：**9/9 模块构建成功**，核心、Boot 2 两 Starter 与两个
   Java 8 示例均在 `1.8.0_441` 上通过。
-- Release profile（本机跳过 GPG 交互签名）：**18/18 模块成功**，全部公开组件均生成
-  主构件、源码包和 Javadoc 包。
+- Release profile（本机 GPG 真实签名）：**18/18 模块成功**，全部公开组件均生成
+  主构件、源码包、Javadoc 包和有效签名。
 - 官网生产构建及 3 个渲染回归测试：**全部通过**。
 - 六套示例完成真实 HTTP 冒烟；每套都产生 application、access、audit 和异常事件，
   审计强制字段与单行 JSON 校验通过。
 - `git diff --check`：通过，无尾随空格和补丁空白错误。
 - Logback、Log4j2 的 `local`、`console`、`file`、`both` 共 8 套配置均通过 XML 与关键语义检查。
-- Maven Central 发布配置：**11 个公开组件**，6 个示例和聚合模块明确排除。正式
-  GPG 签名与上传由标签触发的 GitHub Actions 使用受保护密钥执行。
+- Maven Central 发布配置：**11 个公开组件**，6 个示例和聚合模块明确排除；本机发布
+  预检已使用固定发布密钥完成签名，正式上传在签名标签落到主分支后执行。
 
 ## 2. Java 兼容性结果
 
@@ -110,7 +111,7 @@ git diff --check
 | 验证项 | JDK | 结果 |
 |---|---:|---|
 | 完整 `clean verify` | 21 | 18/18 模块成功 |
-| Release profile（跳过本机 GPG 交互） | 21 | 18/18 模块、sources、Javadoc 成功 |
+| Release profile（本机 GPG 真实签名） | 21 | 18/18 模块、sources、Javadoc、签名成功 |
 | Legacy Reactor | 8u441 | 9/9 Legacy 模块成功 |
 | 官网生产构建与渲染测试 | Node.js | 构建成功，3/3 测试通过 |
 | Java 8 + Boot 2 + Logback | 8u441 | 真实框架上下文测试通过 |
